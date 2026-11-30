@@ -270,7 +270,7 @@ it back. That is the cost this design chooses to pay, and it is measured rather
 than asserted.
 
 Device measurements from the earlier phase remain in
-`docs/PERFORMANCE-GATE.md`; the numbers for the new save path are host-only,
+`docs/reports/PERFORMANCE-GATE.md`; the numbers for the new save path are host-only,
 because the phone was unavailable (see §8).
 
 ---

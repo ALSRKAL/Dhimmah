@@ -148,7 +148,7 @@ No emulator figure is offered as a substitute.
 
 ## Performance Gate — documented, not executed at 40k after the harness change
 
-`docs/PERFORMANCE-GATE.md` holds the commands, the baselines and the thresholds.
+`docs/reports/PERFORMANCE-GATE.md` holds the commands, the baselines and the thresholds.
 
 ## Final User Journey — PARTIALLY EXECUTED
 

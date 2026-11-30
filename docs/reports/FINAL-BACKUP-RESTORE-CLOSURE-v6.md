@@ -126,7 +126,7 @@ symptom, the three seams tried, and the elimination result recorded.
 
 ## 18. Performance Gate
 
-`docs/PERFORMANCE-GATE.md` defines the commands, the datasets, the environment, the measured
+`docs/reports/PERFORMANCE-GATE.md` defines the commands, the datasets, the environment, the measured
 baseline and the regression thresholds. It was **executed on the host** (Dataset A and B
 phases) and, for Dataset A, on the device; **Dataset B on a device was not executed**, so the
 gate's device half is documented and partially run, not fully run.
