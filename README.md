@@ -1030,3 +1030,8 @@ forms, its Arabic text is not extractable by copy-paste or search in a PDF reade
 The alternative — real OpenType shaping inside the PDF — is not available in the
 Dart PDF stack, and a document that prints correctly was judged more important
 than one that can be searched.
+
+## License
+
+Copyright © 2026 Mohammed Alsrkal. All rights reserved. The source is public to
+be read and reviewed, not reused; see [LICENSE](LICENSE).
