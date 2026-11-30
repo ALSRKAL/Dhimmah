@@ -104,6 +104,13 @@ void main() {
       );
     });
 
+    test('the Swift file is compiled into the Runner target', () {
+      // AppDelegate registers this channel. A file on disk that the project
+      // does not list is never compiled, and the iOS build stops on it.
+      expect(project, contains('path = BackupFolderChannel.swift;'));
+      expect(project, contains('BackupFolderChannel.swift in Sources'));
+    });
+
     test('the channel name is the same one Dart uses', () {
       // Two Dart clients share it: the folder flow and the save-a-document one.
       expect(swift, contains('"dhimmah/backup_file"'));
