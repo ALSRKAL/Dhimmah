@@ -104,6 +104,24 @@ void main() {
       );
     });
 
+    test('chooses a folder on iOS 13 as well as 14', () {
+      // The Runner target deploys to iOS 13, where UTType and
+      // forOpeningContentTypes: do not exist.
+      expect(swift, contains('forOpeningContentTypes: [UTType.folder]'));
+      expect(
+        swift,
+        contains('documentTypes: ["public.folder"], in: .open'),
+        reason: 'iOS 13 needs the type-identifier initialiser',
+      );
+    });
+
+    test('the Swift file is compiled into the Runner target', () {
+      // AppDelegate registers this channel. A file on disk that the project
+      // does not list is never compiled, and the iOS build stops on it.
+      expect(project, contains('path = BackupFolderChannel.swift;'));
+      expect(project, contains('BackupFolderChannel.swift in Sources'));
+    });
+
     test('the channel name is the same one Dart uses', () {
       // Two Dart clients share it: the folder flow and the save-a-document one.
       expect(swift, contains('"dhimmah/backup_file"'));
