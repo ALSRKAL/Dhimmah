@@ -1,6 +1,6 @@
 # Final backup/restore closure — v2
 
-**Date:** 2026-09-26 · **Baseline:** `docs/FINAL-BACKUP-RESTORE-CLOSURE.md` (PARTIAL)
+**Date:** 2026-09-26 · **Baseline:** `docs/reports/FINAL-BACKUP-RESTORE-CLOSURE.md` (PARTIAL)
 **Verdict: PARTIAL** — see §33. P1 is implemented but not device-measured; SAF, Share,
 reinstall, PDF-on-device, leak, clean-run, flakiness, widget coverage and the Android
 documentation review remain NOT PROVEN.
@@ -134,7 +134,7 @@ no automated coverage, and this is recorded as an open gap rather than a deleted
 
 ## 23. Performance Gate — **documented, execution NOT PROVEN**
 
-`docs/PERFORMANCE-GATE.md` exists with commands, baselines and thresholds. The gate was not
+`docs/reports/PERFORMANCE-GATE.md` exists with commands, baselines and thresholds. The gate was not
 executed end-to-end after the worker change.
 
 ## 24. Clean Regression — **NOT PROVEN**

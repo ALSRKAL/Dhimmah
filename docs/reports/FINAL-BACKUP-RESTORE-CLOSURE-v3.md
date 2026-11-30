@@ -1,6 +1,6 @@
 # Final backup/restore closure — v3
 
-**Date:** 2026-09-26 · **Baseline:** `docs/FINAL-BACKUP-RESTORE-CLOSURE-v2.md` (PARTIAL)
+**Date:** 2026-09-26 · **Baseline:** `docs/reports/FINAL-BACKUP-RESTORE-CLOSURE-v2.md` (PARTIAL)
 **Verdict: PARTIAL** — see §35. A device-only restore hang is unresolved, and P1 is not closed.
 
 ## Executive Summary

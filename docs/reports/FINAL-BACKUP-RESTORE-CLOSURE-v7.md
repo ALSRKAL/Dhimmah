@@ -123,7 +123,7 @@ the device reproduced the same counts.
 
 ## 18. Performance Gate
 
-Documented in `docs/PERFORMANCE-GATE.md` with commands, datasets, baseline and thresholds;
+Documented in `docs/reports/PERFORMANCE-GATE.md` with commands, datasets, baseline and thresholds;
 executed on the host for both datasets and on the device for Dataset A. **Dataset B on a device
 was not executed.**
 

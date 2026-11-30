@@ -329,7 +329,7 @@ Statuses are exactly `PASS`, `FAIL`, `NOT PROVEN`, `SKIPPED — ENVIRONMENT`.
 | 22 | Uninstall/reinstall | NOT PROVEN | — | depends on an external backup, which cannot be produced (§2.5) |
 | 23 | Post-reinstall restore | NOT PROVEN | — | as above |
 | 24 | Dataset B | NOT PROVEN | — | scale datasets are measured in `test/tool` and `test/performance`, not driven through the device UI |
-| 25 | Device performance | NOT PROVEN | — | not re-measured this session; earlier-phase numbers exist in `docs/PERFORMANCE-GATE.md` and `docs/FINAL-BACKUP-RESTORE-CLOSURE-v7.md` |
+| 25 | Device performance | NOT PROVEN | — | not re-measured this session; earlier-phase numbers exist in `docs/reports/PERFORMANCE-GATE.md` and `docs/reports/FINAL-BACKUP-RESTORE-CLOSURE-v7.md` |
 | 26 | Device p95 / frame timing | NOT PROVEN | — | as above |
 | 27 | Device memory | NOT PROVEN | — | as above |
 | 28 | Kill / interruption | PASS (code + test) | `backup_kill_matrix_test.dart` (16/16) | proven against the real service and filesystem, not on the device this session |

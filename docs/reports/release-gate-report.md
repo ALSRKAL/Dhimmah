@@ -384,8 +384,8 @@ $ git log --oneline -1
 whole product as it stands lives in the working tree; a `git clean`, a
 `git checkout -- .` or a hard reset would take it. Files this work added to the
 tree and removed again: `android/key.properties` (temporary signing config).
-Files added and kept: `docs/release-gate-report.md`,
-`docs/backup-ux-final-report.md`, `test/widget/lock_gate_test.dart`, and the
+Files added and kept: `docs/reports/release-gate-report.md`,
+`docs/reports/backup-ux-final-report.md`, `test/widget/lock_gate_test.dart`, and the
 other untracked work listed above.
 
 ---

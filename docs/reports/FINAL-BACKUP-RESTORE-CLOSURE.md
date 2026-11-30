@@ -35,7 +35,7 @@ frames to 12 during a backup and from 0 to 12 during a restore — but a stretch
 
 * **16/16 kill matrix** — `test/data/backup_kill_matrix_test.dart`, one row per point.
 * **Memory re-measured** after the one-pass payload build: peak 666 → **589 MB**.
-* **Performance gate documented** — `docs/PERFORMANCE-GATE.md`, with commands,
+* **Performance gate documented** — `docs/reports/PERFORMANCE-GATE.md`, with commands,
   baselines and thresholds derived from measurements.
 
 ## 4. Bugs Found (this phase)
@@ -160,7 +160,7 @@ performed, so nothing here rules out ordering or shared-state dependence.
 
 ## 29. Performance Gate — **CLOSED**
 
-`docs/PERFORMANCE-GATE.md`: commands, datasets, measured baseline, expected range,
+`docs/reports/PERFORMANCE-GATE.md`: commands, datasets, measured baseline, expected range,
 regression thresholds derived from the ±20% host variance, interpretation, and why it is
 separate from the unit suite.
 
@@ -174,7 +174,7 @@ documented secondary evidence and is **not** claimed as a low-end pass.
 `lib/data/backup/table_reader.dart` (new), `lib/data/services/backup_service.dart`,
 `lib/data/services/backup_restore_service.dart`, `lib/domain/services/backup_format.dart`,
 `test/data/backup_kill_matrix_test.dart` (new), `test/tool/backup_phase_profile_test.dart`,
-`integration_test/backup_audit_on_device_test.dart`, `docs/PERFORMANCE-GATE.md` (new).
+`integration_test/backup_audit_on_device_test.dart`, `docs/reports/PERFORMANCE-GATE.md` (new).
 
 ## 32. Tests
 
@@ -250,7 +250,7 @@ payments: backup 769 ms (12 frames, p90 10.7 ms, worst gap 816 ms); restore 1,02
 | Encryption decision | **PASS** | documented, disclosed |
 | Low-end device | **NOT PROVEN** | no hardware |
 | Widget coverage | **NOT PROVEN** | attempted, removed, symptom recorded |
-| Performance gate | **PASS** | `docs/PERFORMANCE-GATE.md` |
+| Performance gate | **PASS** | `docs/reports/PERFORMANCE-GATE.md` |
 | Clean regression | **NOT PROVEN** | two green runs, no clean-state run |
 | Flakiness | **NOT PROVEN** | no repeat-after-clean, no parallel run |
 | **Overall** | **PARTIAL** | — |
