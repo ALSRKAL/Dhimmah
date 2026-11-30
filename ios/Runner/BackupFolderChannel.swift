@@ -311,8 +311,14 @@ import UIKit
       result(FlutterError(code: "io_error", message: "could not open the folder picker", details: nil))
       return
     }
-    let types = [UTType.folder]
-    let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: false)
+    let picker: UIDocumentPickerViewController
+    if #available(iOS 14.0, *) {
+      picker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.folder], asCopy: false)
+    } else {
+      // iOS 13 has no UTType: it names a folder by its type identifier, and
+      // .open hands back the folder itself rather than a copy.
+      picker = UIDocumentPickerViewController(documentTypes: ["public.folder"], in: .open)
+    }
     picker.allowsMultipleSelection = false
     let delegate = FolderPickerDelegate { [weak self] bookmark, name, persisted in
       self?.pickerDelegate = nil

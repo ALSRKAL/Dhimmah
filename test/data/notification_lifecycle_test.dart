@@ -71,6 +71,7 @@ void main() {
 
   Future<Debt> addDebt({
     required Person person,
+    DateTime? issuedAt,
     DateTime? dueAt,
     List<ReminderLead> leads = const <ReminderLead>[ReminderLead.oneDayBefore],
     int principalMinor = 100000,
@@ -82,8 +83,8 @@ void main() {
           title: 'قرض',
           principalMinor: principalMinor,
           currency: AppCurrency.inr,
-          issuedAt: today,
-          dueAt: dueAt ?? addDays(today, 5),
+          issuedAt: issuedAt ?? today,
+          dueAt: dueAt ?? addDays(issuedAt ?? today, 5),
           reminderLeads: leads,
         ),
       );
@@ -494,7 +495,24 @@ void main() {
   });
 
   group('the month-end summary', () {
+    // One refresh does different things on different days. In the three days
+    // before the moment (NotificationPlanner.monthEndArmWindow) it arms this
+    // month's summary. Outside them, it catches up the month whose moment has
+    // passed. Each test fixes the clock on one side, so none of them passes or
+    // fails by the date it happens to run on.
+    final DateTime midMonth = DateTime(2026, 11, 15, 10);
+    final DateTime lastDayMorning = DateTime(2026, 11, 30, 10);
+
+    void useClock(DateTime now) {
+      service = buildService(
+        db,
+        notifications: service.notifications,
+        clock: () => now,
+      );
+    }
+
     test('is not sent for a ledger with nothing in it', () async {
+      useClock(midMonth);
       await SettingsRepositoryImpl(db).update(
         (AppSettings s) => s.copyWith(monthEndSummaryEnabled: true),
       );
@@ -508,8 +526,9 @@ void main() {
     });
 
     test('is delivered once, and not again on the next write', () async {
+      useClock(midMonth);
       final Person ahmed = await addPerson('أحمد');
-      await addDebt(person: ahmed);
+      await addDebt(person: ahmed, issuedAt: dateOnly(midMonth));
       await SettingsRepositoryImpl(db).update(
         (AppSettings s) => s.copyWith(monthEndSummaryEnabled: true),
       );
@@ -523,6 +542,27 @@ void main() {
         platform.shown,
         hasLength(1),
         reason: 'what was sent is recorded in the settings row',
+      );
+    });
+
+    test('is armed, not shown, in the days before its moment', () async {
+      useClock(lastDayMorning);
+      final Person ahmed = await addPerson('أحمد');
+      await addDebt(person: ahmed, issuedAt: dateOnly(lastDayMorning));
+      await SettingsRepositoryImpl(db).update(
+        (AppSettings s) => s.copyWith(monthEndSummaryEnabled: true),
+      );
+
+      await service.refreshNotifications();
+      expect(
+        platform.shown,
+        isEmpty,
+        reason: 'arming this month marks it done, so last month is not '
+            'caught up on top of it',
+      );
+      expect(
+        armed().where((String payload) => payload.startsWith('report:')),
+        hasLength(1),
       );
     });
   });
