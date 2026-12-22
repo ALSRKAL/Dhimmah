@@ -375,6 +375,26 @@ bool readsRightToLeft(List<String> words, {required bool fallback}) {
   return fallback;
 }
 
+final RegExp _numberThenMark = RegExp(r'^([0-9٠-٩][0-9٠-٩.,/:٫٬]*)([،؛؟.!:,]+)$');
+
+/// A number with the mark that closes it, as a right-to-left line draws them.
+///
+/// The number runs left to right and the mark does not belong to it: it comes
+/// after it in the line, which is on its left. «2026،» drawn as written put the
+/// comma before the year it follows.
+String markAfterNumber(String word) {
+  final RegExpMatch? match = _numberThenMark.firstMatch(word);
+  if (match == null) return word;
+  String number = match.group(1)!;
+  String marks = match.group(2)!;
+  // The pattern is greedy: a full stop it took for the number's own is a mark.
+  while (number.isNotEmpty && !RegExp(r'[0-9٠-٩]$').hasMatch(number)) {
+    marks = number.substring(number.length - 1) + marks;
+    number = number.substring(0, number.length - 1);
+  }
+  return '${marks.split('').reversed.join()}$number';
+}
+
 /// The words of one line, in the order they are drawn from left to right.
 ///
 /// [words] are in reading order and already shaped. The line runs the way its

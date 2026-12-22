@@ -914,6 +914,11 @@ Found on the phone, in the statement, and in first use:
 72. **Amounts in the middle of recent activity.** Each amount was given half its
     row and stood at the start of it, so none lined up, and the description
     beside it was cut with room to spare. It ends at the row's edge.
+73. **Debts and payments in one colour.** Every figure of a statement was in the
+    same ink. A debt is red and a payment green now, in the summary, the tables
+    and the receipt; what is left stays in ink. An amount too wide for its
+    column is set smaller instead of leaving its currency sign on a line of its
+    own, and the comma after a year in Arabic comes after it.
 
 ### On a device
 

@@ -26,9 +26,13 @@ class PdfRun {
     required this.y,
     required this.width,
     required this.text,
+    this.fill = const <double>[0, 0, 0],
   });
 
   final int page;
+
+  /// The colour it is drawn in, as 0..1 RGB components.
+  final List<double> fill;
 
   /// The left edge, in points from the page's left.
   final double x;
@@ -190,6 +194,8 @@ List<PdfRun> _readContent(
   List<double> textMatrix = <double>[1, 0, 0, 1, 0, 0];
   _PdfFont? font;
   double fontSize = 0;
+  List<double> fill = <double>[0, 0, 0];
+  final List<List<double>> fills = <List<double>>[];
 
   for (int i = 0; i < tokens.length; i++) {
     final _Token token = tokens[i];
@@ -198,8 +204,13 @@ List<PdfRun> _readContent(
     switch (token.value) {
       case 'q':
         stack.add(List<double>.of(ctm));
+        fills.add(fill);
       case 'Q':
         if (stack.isNotEmpty) ctm = stack.removeLast();
+        if (fills.isNotEmpty) fill = fills.removeLast();
+      case 'rg':
+        final List<double> rgb = _numbers(tokens, i, 3);
+        if (rgb.length == 3) fill = rgb;
       case 'cm':
         final List<double> m = _numbers(tokens, i, 6);
         if (m.length == 6) ctm = _multiply(m, ctm);
@@ -243,6 +254,7 @@ List<PdfRun> _readContent(
             y: full[5],
             width: runWidth * full[0].abs(),
             text: text,
+            fill: fill,
           ),
         );
       case _:

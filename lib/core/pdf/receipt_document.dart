@@ -129,7 +129,8 @@ class ReceiptDocument extends _Sheet {
             style: pw.TextStyle(
               fontSize: 24,
               fontWeight: pw.FontWeight.bold,
-              color: DocumentColors.ink,
+              // Money paid, in the statement's colour for it.
+              color: DocumentColors.settled,
             ),
             maxWidth: _blockWidth,
           ),
@@ -182,6 +183,7 @@ class ReceiptDocument extends _Sheet {
             ],
             widthFractions: const <double>[0.46, 0.24, 0.30],
             numericFrom: 1,
+            figures: const <int, PdfColor?>{1: DocumentColors.settled, 2: null},
             totalRow: <String>[
               localizations.totalLabel,
               _money(data.amount),

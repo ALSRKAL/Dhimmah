@@ -52,6 +52,10 @@ abstract final class DocumentColors {
   static const PdfColor rowTint = PdfColor.fromInt(0xFFF7F5F2);
 
   static const PdfColor settled = PdfColor.fromInt(0xFF0B7A54);
+
+  /// Money taken. Its counterpart, money paid back, is [settled]: the two
+  /// figures a reader looks for, told apart before their column is read.
+  static const PdfColor debt = PdfColor.fromInt(0xFFB3261E);
   static const PdfColor overdue = PdfColor.fromInt(0xFFB3261E);
   static const PdfColor dueSoon = PdfColor.fromInt(0xFF9E5C00);
   static const PdfColor neutral = PdfColor.fromInt(0xFF6B655C);
@@ -245,6 +249,20 @@ abstract class _Sheet {
       em += face.glyphInfoMap[glyph]?.advanceWidth ?? 0;
     }
     return em * (style.fontSize ?? 12);
+  }
+
+  /// How wide [text] is when it is set on one line.
+  double _lineWidth(String text, pw.TextStyle style) {
+    final List<String> words = <String>[
+      for (final String word in separateWordSigns(text).split(' '))
+        if (word.isNotEmpty) drawnWord(pdfText(word)),
+    ];
+    if (words.isEmpty) return 0;
+    return words.fold<double>(
+          0,
+          (double sum, String word) => sum + _advance(word, style),
+        ) +
+        _advance(' ', style) * (words.length - 1);
   }
 
   /// An amount for a printed page: plain text, no bidi controls.
@@ -494,7 +512,10 @@ abstract class _Sheet {
     required bool alignRight,
     required bool rightToLeft,
   }) {
-    final List<String> drawn = _drawingOrder(words, rightToLeft: rightToLeft);
+    final List<String> drawn = <String>[
+      for (final String word in _drawingOrder(words, rightToLeft: rightToLeft))
+        rightToLeft ? markAfterNumber(word) : word,
+    ];
     return pw.Row(
       mainAxisSize: pw.MainAxisSize.min,
       mainAxisAlignment: alignRight
@@ -765,6 +786,10 @@ abstract class _Sheet {
   /// its columns out by index and takes no direction — and a `Directionality`
   /// wrapper is not an option, since it would hide the table from the
   /// multi-page splitter.
+  ///
+  /// [figures] names the columns that hold amounts, each with the colour its
+  /// amounts are set in, or null for the row's own. An amount is never broken
+  /// over two lines: it is set smaller when its column is too narrow.
   pw.Widget _table({
     required List<String> headers,
     required List<List<String>> rows,
@@ -772,6 +797,7 @@ abstract class _Sheet {
     required int numericFrom,
     List<String>? openingRow,
     List<String>? totalRow,
+    Map<int, PdfColor?> figures = const <int, PdfColor?>{},
   }) {
     final List<int> order = _isRtl
         ? List<int>.generate(headers.length, (int i) => headers.length - 1 - i)
@@ -827,10 +853,16 @@ abstract class _Sheet {
           _cell(
             column < values.length ? values[column] : '',
             atEnd: atEndFor(column),
-            bold: isTotal,
-            color: isTotal
-                ? DocumentColors.brand
-                : (isOpening ? DocumentColors.secondary : DocumentColors.ink),
+            // A coloured figure is set bold: at this size a thin stroke hardly
+            // shows its colour.
+            bold: isTotal || figures[column] != null,
+            oneLine: figures.containsKey(column),
+            color: figures[column] ??
+                (isTotal
+                    ? DocumentColors.brand
+                    : (isOpening
+                          ? DocumentColors.secondary
+                          : DocumentColors.ink)),
             size: 9.5,
             maxWidth: widthOf(column),
             padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 5),
@@ -870,9 +902,24 @@ abstract class _Sheet {
     required double size,
     required pw.EdgeInsets padding,
     bool bold = false,
+    bool oneLine = false,
     PdfColor? color,
     double? maxWidth,
   }) {
+    pw.TextStyle style = pw.TextStyle(
+      fontSize: size,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+      color: color ?? DocumentColors.ink,
+    );
+    final double? room =
+        maxWidth == null ? null : maxWidth - padding.horizontal;
+    if (oneLine && room != null) {
+      final double width = _lineWidth(value, style);
+      // A hair under the room, so rounding does not break the line after all.
+      if (width > room) {
+        style = style.copyWith(fontSize: size * room / width * 0.99);
+      }
+    }
     return pw.Padding(
       padding: padding,
       child: pw.Align(
@@ -880,12 +927,8 @@ abstract class _Sheet {
         child: _text(
           value,
           atEnd: atEnd,
-          style: pw.TextStyle(
-            fontSize: size,
-            fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-            color: color ?? DocumentColors.ink,
-          ),
-          maxWidth: maxWidth == null ? null : maxWidth - padding.horizontal,
+          style: style,
+          maxWidth: room,
         ),
       ),
     );
@@ -1369,16 +1412,22 @@ class StatementDocument extends _Sheet {
         _factCell(
           label: localizations.reportSideByName(nameInside(_name)),
           value: _money(data.owedToMe),
+          valueColor: DocumentColors.debt,
         ),
         pw.SizedBox(width: 10),
         _factCell(
           label: localizations.reportSideToName(nameInside(_name)),
           value: _money(data.iOwe),
+          valueColor: DocumentColors.settled,
         ),
       ];
     }
     return <pw.Widget>[
-      _factCell(label: localizations.detailTotal, value: _money(data.total)),
+      _factCell(
+        label: localizations.detailTotal,
+        value: _money(data.total),
+        valueColor: DocumentColors.debt,
+      ),
       pw.SizedBox(width: 10),
       _factCell(
         label: localizations.reportColumnPaid,
@@ -1648,6 +1697,11 @@ class StatementDocument extends _Sheet {
                 ? const <double>[0.24, 0.09, 0.15, 0.14, 0.15, 0.23]
                 : const <double>[0.27, 0.17, 0.16, 0.18, 0.22]),
       numericFrom: mixed ? 2 : 1,
+      figures: <int, PdfColor?>{
+        (mixed ? 2 : 1): DocumentColors.debt,
+        (mixed ? 3 : 2): DocumentColors.settled,
+        (mixed ? 4 : 3): null,
+      },
       // A total adds like to like. With debts on both sides the summary above
       // states each side and the difference, and one row adding them would not.
       totalRow: mixed
@@ -1734,6 +1788,11 @@ class StatementDocument extends _Sheet {
           ? const <double>[0.19, 0.26, 0.15, 0.15, 0.25]
           : const <double>[0.2, 0.32, 0.16, 0.16, 0.16],
       numericFrom: 2,
+      figures: const <int, PdfColor?>{
+        2: DocumentColors.debt,
+        3: DocumentColors.settled,
+        4: null,
+      },
       // Where the account stands after the last line, set apart so nobody has
       // to find the bottom row to learn it. It is the headline figure again,
       // reached the long way. Within a period it is the balance the period
