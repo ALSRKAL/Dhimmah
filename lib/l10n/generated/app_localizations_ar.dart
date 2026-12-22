@@ -2941,6 +2941,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyNameYer => 'ريال يمني';
 
   @override
+  String get currencyNameKwd => 'دينار كويتي';
+
+  @override
+  String get currencyNameQar => 'ريال قطري';
+
+  @override
+  String get currencyNameBhd => 'دينار بحريني';
+
+  @override
+  String get currencyNameOmr => 'ريال عُماني';
+
+  @override
+  String get currencyNameJod => 'دينار أردني';
+
+  @override
+  String get currencyNameIqd => 'دينار عراقي';
+
+  @override
+  String get currencyNameSyp => 'ليرة سورية جديدة';
+
+  @override
+  String get currencyNameLbp => 'ليرة لبنانية';
+
+  @override
+  String get currencyNameIls => 'شيكل';
+
+  @override
+  String get currencyNameEgp => 'جنيه مصري';
+
+  @override
+  String get currencyNameSdg => 'جنيه سوداني';
+
+  @override
+  String get currencyNameLyd => 'دينار ليبي';
+
+  @override
+  String get currencyNameTnd => 'دينار تونسي';
+
+  @override
+  String get currencyNameDzd => 'دينار جزائري';
+
+  @override
+  String get currencyNameMad => 'درهم مغربي';
+
+  @override
+  String get currencyNameMru => 'أوقية موريتانية';
+
+  @override
+  String get currencyNameSos => 'شلن صومالي';
+
+  @override
+  String get currencyNameDjf => 'فرنك جيبوتي';
+
+  @override
+  String get currencyNameKmf => 'فرنك قمري';
+
+  @override
+  String get currencyNameTry => 'ليرة تركية';
+
+  @override
+  String get currencyNamePkr => 'روبية باكستانية';
+
+  @override
+  String get currencyNameCad => 'دولار كندي';
+
+  @override
+  String get currencyNameAud => 'دولار أسترالي';
+
+  @override
+  String get currencyNameChf => 'فرنك سويسري';
+
+  @override
+  String get currencyNameCny => 'يوان صيني';
+
+  @override
+  String get currencyNameMyr => 'رينغيت ماليزي';
+
+  @override
+  String get currencyNameJpy => 'ين ياباني';
+
+  @override
+  String get currencySearchHint => 'ابحث بالاسم أو الدولة أو الرمز';
+
+  @override
+  String get currencySearchEmpty => 'لا توجد عملة بهذا الاسم.';
+
+  @override
+  String get currencySectionNear => 'الأقرب إليك';
+
+  @override
+  String get currencySectionArab => 'عملات عربية';
+
+  @override
+  String get currencySectionOther => 'عملات أخرى';
+
+  @override
+  String get onboardingAllCurrencies => 'كل العملات';
+
+  @override
   String get currencySuggestedForRegion => 'مقترحة حسب منطقتك';
 
   @override

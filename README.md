@@ -299,9 +299,25 @@ On a fresh install the suggestion is also already chosen, so onboarding's
 "Next" and "Skip" both store it. A default the user has stored is never changed
 by it: afterwards it is only offered, and it follows the phone to another
 country on the next return to the app. A place whose currency Dhimmah does not
-record in — Cairo, Kuwait, Muscat — gets no suggestion, not a neighbour's: the
-app has seven currencies, all with two decimals, and Kuwait's, Bahrain's,
-Oman's and Jordan's dinars have three.
+record in — Tehran, Lagos — gets no suggestion, not a neighbour's. Neither do
+Gaza and Hebron, where the shekel, the dinar and the dollar are all in daily
+use and the zone cannot say which.
+
+### Currencies
+
+34 currencies: those of the 22 Arab countries, and the common ones beside them.
+Each has the number of decimals ISO 4217 gives it — three for the Kuwaiti,
+Bahraini, Omani, Jordanian, Iraqi, Tunisian and Libyan currencies, none for the
+yen and the Djibouti and Comorian francs, two for the rest — and
+`currency_catalog_test.dart` checks every one against a copy of the official
+list. A typed amount with more decimals than its currency has is refused, never
+rounded; whole amounts are shown without decimals. Changing the currency of a
+record keeps its figure, or is refused whole when the new currency cannot hold
+it exactly.
+
+The picker is searched by name, country, code or symbol, in Arabic or English
+whatever the language of the app (`core/money/currency_search.dart`), and it
+works with no connection like everything else.
 
 ---
 
@@ -868,6 +884,15 @@ Found on the phone, in the statement, and in first use:
     one fixed order and a fresh install defaulted to the first. The currency of
     the place the phone is in now comes first, marked, and is already chosen on
     a fresh install — with no location permission.
+
+65. **No receipt and no statement in riyals.** The PDF renderer takes «﷼» apart
+    into letters and threw on it, so neither document could be made for a debt
+    in Yemeni or Saudi riyals. The sign is now drawn as the single character it
+    is.
+66. **A crossed box before «محمد/علي».** Arabic words with a digit, a slash or a
+    bracket in them were handed to the renderer behind a direction mark the font
+    does not have, and it drew a box in its place. They are put in order before
+    they reach it.
 
 ### On a device
 

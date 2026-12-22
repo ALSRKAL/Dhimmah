@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dhimmah/core/money/currency.dart';
+import 'package:dhimmah/core/money/rescale.dart';
 import 'package:dhimmah/core/utils/dates.dart';
 import 'package:dhimmah/data/database/app_database.dart';
 import 'package:dhimmah/data/database/daos/debts_dao.dart';
@@ -571,6 +572,18 @@ void main() {
 
   test('the balances hold through a seeded fuzz of writes', () async {
     final Random random = Random(20261018);
+    // Seven, as many as when this was written, so writes still land on the same
+    // records; two of them count in thousandths and in whole units.
+    const List<AppCurrency> currencies = <AppCurrency>[
+      AppCurrency.inr,
+      AppCurrency.usd,
+      AppCurrency.sar,
+      AppCurrency.yer,
+      AppCurrency.eur,
+      AppCurrency.kwd,
+      AppCurrency.jpy,
+    ];
+    int refused = 0;
     final List<Person> people = <Person>[
       await service.createPerson(const PersonDraft(name: 'أحمد')),
       await service.createPerson(const PersonDraft(name: 'علي')),
@@ -622,8 +635,23 @@ void main() {
           final Debt? debt = await pickDebt();
           if (debt == null) return;
           final AppCurrency next =
-              AppCurrency.values[random.nextInt(AppCurrency.values.length)];
-          await service.updateDebt(debt.id, _draftOf(debt, currency: next));
+              currencies[random.nextInt(currencies.length)];
+          Future<Map<String, (int, AppCurrency)>> filed() async =>
+              <String, (int, AppCurrency)>{
+                for (final Payment payment in await paymentRepo.getAll())
+                  payment.id: (payment.amountMinor, payment.currency),
+              };
+          final Map<String, (int, AppCurrency)> before = await filed();
+          try {
+            await service.updateDebt(debt.id, _draftOf(debt, currency: next));
+          } on CurrencyChangeNotPossibleException {
+            // Three decimals into two, with a payment that needs the third.
+            // Refused is right; half-done would not be.
+            refused++;
+            expect((await service.debts.getById(debt.id))!.currency,
+                debt.currency);
+            expect(await filed(), before);
+          }
         case 5: // archive and un-archive
           final Debt? debt = await pickDebt();
           if (debt == null) return;
@@ -634,7 +662,7 @@ void main() {
           final DebtDirection direction = DebtDirection.values[
               random.nextInt(DebtDirection.values.length)];
           final AppCurrency currency =
-              AppCurrency.values[random.nextInt(AppCurrency.values.length)];
+              currencies[random.nextInt(currencies.length)];
           await service.recordPersonPayment(
             PersonPaymentDraft(
               personId: person.id,
@@ -664,7 +692,7 @@ void main() {
               title: 'سجل ${random.nextInt(1000)}',
               principalMinor: 1 + random.nextInt(200000),
               currency:
-                  AppCurrency.values[random.nextInt(AppCurrency.values.length)],
+                  currencies[random.nextInt(currencies.length)],
               issuedAt: addDays(today(), -random.nextInt(30)),
               dueAt: random.nextBool() ? addDays(today(), random.nextInt(40)) : null,
               recurrence: random.nextInt(4) == 0
@@ -706,6 +734,7 @@ void main() {
     expect(sawPayments, isTrue, reason: 'money was written at some point');
     expect(sawClosing, isTrue, reason: 'a record was settled at some point');
     expect(sawSecondCurrency, isTrue, reason: 'a second currency was in play');
+    expect(refused, greaterThan(0), reason: 'no change was ever refused');
     expect(
       (await service.debts.getAll()).length,
       greaterThan(4),

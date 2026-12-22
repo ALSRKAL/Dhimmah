@@ -464,6 +464,7 @@ class _IncomeFormState extends ConsumerState<_IncomeForm> {
             CurrencyField(
               value: currency,
               suggested: ref.watch(regionCurrencyProvider),
+              inUse: ref.watch(currenciesInUseProvider),
               onChanged: (AppCurrency value) => setState(() => _currency = value),
             ),
             const SizedBox(height: AppSpacing.md),

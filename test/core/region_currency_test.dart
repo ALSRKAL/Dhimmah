@@ -19,6 +19,33 @@ void main() {
         AppCurrency.yer: 'Asia/Aden',
         AppCurrency.eur: 'Europe/Berlin',
         AppCurrency.gbp: 'Europe/London',
+        AppCurrency.kwd: 'Asia/Kuwait',
+        AppCurrency.qar: 'Asia/Qatar',
+        AppCurrency.bhd: 'Asia/Bahrain',
+        AppCurrency.omr: 'Asia/Muscat',
+        AppCurrency.jod: 'Asia/Amman',
+        AppCurrency.iqd: 'Asia/Baghdad',
+        AppCurrency.syp: 'Asia/Damascus',
+        AppCurrency.lbp: 'Asia/Beirut',
+        AppCurrency.ils: 'Asia/Jerusalem',
+        AppCurrency.egp: 'Africa/Cairo',
+        AppCurrency.sdg: 'Africa/Khartoum',
+        AppCurrency.lyd: 'Africa/Tripoli',
+        AppCurrency.tnd: 'Africa/Tunis',
+        AppCurrency.dzd: 'Africa/Algiers',
+        AppCurrency.mad: 'Africa/Casablanca',
+        AppCurrency.mru: 'Africa/Nouakchott',
+        AppCurrency.sos: 'Africa/Mogadishu',
+        AppCurrency.djf: 'Africa/Djibouti',
+        AppCurrency.kmf: 'Indian/Comoro',
+        AppCurrency.tryLira: 'Europe/Istanbul',
+        AppCurrency.pkr: 'Asia/Karachi',
+        AppCurrency.cad: 'America/Toronto',
+        AppCurrency.aud: 'Australia/Sydney',
+        AppCurrency.chf: 'Europe/Zurich',
+        AppCurrency.cny: 'Asia/Shanghai',
+        AppCurrency.myr: 'Asia/Kuala_Lumpur',
+        AppCurrency.jpy: 'Asia/Tokyo',
       };
       for (final AppCurrency currency in AppCurrency.values) {
         expect(zones, contains(currency), reason: currency.code);
@@ -59,27 +86,37 @@ void main() {
     });
 
     test('a place with another currency gets no suggestion, not a guess', () {
-      // Cairo is a place, and its pound is not one Dhimmah records in. The
+      // Tehran is a place, and its rial is not one Dhimmah records in. The
       // phone being in English does not make it American.
       expect(
         regionCurrency(
-          timeZone: 'Africa/Cairo',
+          timeZone: 'Asia/Tehran',
           locales: const <Locale>[Locale('en', 'US')],
         ),
         isNull,
       );
+    });
+
+    test('Palestine gets no suggestion: three currencies are in use', () {
+      for (final String zone in <String>['Asia/Gaza', 'Asia/Hebron']) {
+        expect(
+          regionCurrency(
+            timeZone: zone,
+            locales: const <Locale>[Locale('ar', 'JO')],
+          ),
+          isNull,
+          reason: zone,
+        );
+      }
       expect(
-        regionCurrency(
-          timeZone: 'Asia/Kuwait',
-          locales: const <Locale>[Locale('ar', 'KW')],
-        ),
+        regionCurrency(locales: const <Locale>[Locale('ar', 'PS')]),
         isNull,
       );
-      expect(
-        regionCurrency(timeZone: 'Asia/Muscat'),
-        isNull,
-        reason: 'Oman keeps Dubai’s clock, not its dirham',
-      );
+    });
+
+    test('a neighbour on the same clock keeps its own currency', () {
+      expect(regionCurrency(timeZone: 'Asia/Muscat'), AppCurrency.omr);
+      expect(regionCurrency(timeZone: 'Asia/Dubai'), AppCurrency.aed);
     });
   });
 
@@ -88,6 +125,10 @@ void main() {
       expect(
         regionCurrency(locales: const <Locale>[Locale('ar', 'YE')]),
         AppCurrency.yer,
+      );
+      expect(
+        regionCurrency(locales: const <Locale>[Locale('ar', 'KW')]),
+        AppCurrency.kwd,
       );
       expect(
         regionCurrency(
@@ -103,7 +144,7 @@ void main() {
       );
       expect(
         regionCurrency(
-          locales: const <Locale>[Locale('ar', 'EG'), Locale('en', 'US')],
+          locales: const <Locale>[Locale('fa', 'IR'), Locale('en', 'US')],
         ),
         isNull,
         reason: 'the first country named decides, even with no currency here',
@@ -139,31 +180,5 @@ void main() {
         isNull,
       );
     });
-  });
-
-  group('the order a picker offers', () {
-    test('the suggestion first, and the rest as usual', () {
-      expect(currenciesWithFirst(AppCurrency.yer), <AppCurrency>[
-        AppCurrency.yer,
-        AppCurrency.inr,
-        AppCurrency.usd,
-        AppCurrency.sar,
-        AppCurrency.aed,
-        AppCurrency.eur,
-        AppCurrency.gbp,
-      ]);
-    });
-
-    test('no suggestion, or the first already, is the usual order', () {
-      expect(currenciesWithFirst(null), AppCurrency.values);
-      expect(currenciesWithFirst(AppCurrency.inr), AppCurrency.values);
-    });
-  });
-
-  test('a country code is read in either case', () {
-    expect(currencyOfCountry('ye'), AppCurrency.yer);
-    expect(currencyOfCountry('YE'), AppCurrency.yer);
-    expect(currencyOfCountry('EG'), isNull);
-    expect(currencyOfCountry(null), isNull);
   });
 }

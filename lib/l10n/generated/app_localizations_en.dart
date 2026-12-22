@@ -2877,6 +2877,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyNameYer => 'Yemeni rial';
 
   @override
+  String get currencyNameKwd => 'Kuwaiti dinar';
+
+  @override
+  String get currencyNameQar => 'Qatari riyal';
+
+  @override
+  String get currencyNameBhd => 'Bahraini dinar';
+
+  @override
+  String get currencyNameOmr => 'Omani rial';
+
+  @override
+  String get currencyNameJod => 'Jordanian dinar';
+
+  @override
+  String get currencyNameIqd => 'Iraqi dinar';
+
+  @override
+  String get currencyNameSyp => 'New Syrian pound';
+
+  @override
+  String get currencyNameLbp => 'Lebanese pound';
+
+  @override
+  String get currencyNameIls => 'Shekel';
+
+  @override
+  String get currencyNameEgp => 'Egyptian pound';
+
+  @override
+  String get currencyNameSdg => 'Sudanese pound';
+
+  @override
+  String get currencyNameLyd => 'Libyan dinar';
+
+  @override
+  String get currencyNameTnd => 'Tunisian dinar';
+
+  @override
+  String get currencyNameDzd => 'Algerian dinar';
+
+  @override
+  String get currencyNameMad => 'Moroccan dirham';
+
+  @override
+  String get currencyNameMru => 'Mauritanian ouguiya';
+
+  @override
+  String get currencyNameSos => 'Somali shilling';
+
+  @override
+  String get currencyNameDjf => 'Djiboutian franc';
+
+  @override
+  String get currencyNameKmf => 'Comorian franc';
+
+  @override
+  String get currencyNameTry => 'Turkish lira';
+
+  @override
+  String get currencyNamePkr => 'Pakistani rupee';
+
+  @override
+  String get currencyNameCad => 'Canadian dollar';
+
+  @override
+  String get currencyNameAud => 'Australian dollar';
+
+  @override
+  String get currencyNameChf => 'Swiss franc';
+
+  @override
+  String get currencyNameCny => 'Chinese yuan';
+
+  @override
+  String get currencyNameMyr => 'Malaysian ringgit';
+
+  @override
+  String get currencyNameJpy => 'Japanese yen';
+
+  @override
+  String get currencySearchHint => 'Search by name, country or code';
+
+  @override
+  String get currencySearchEmpty => 'No currency by that name.';
+
+  @override
+  String get currencySectionNear => 'Closest to you';
+
+  @override
+  String get currencySectionArab => 'Arab currencies';
+
+  @override
+  String get currencySectionOther => 'Other currencies';
+
+  @override
+  String get onboardingAllCurrencies => 'All currencies';
+
+  @override
   String get currencySuggestedForRegion => 'Suggested for your region';
 
   @override

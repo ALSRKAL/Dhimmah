@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dhimmah/core/money/currency.dart';
 import 'package:dhimmah/core/money/money.dart';
 import 'package:dhimmah/core/money/rescale.dart';
@@ -19,9 +21,63 @@ void main() {
     'YER': 2,
     'EUR': 2,
     'GBP': 2,
+    'KWD': 3,
+    'QAR': 2,
+    'BHD': 3,
+    'OMR': 3,
+    'JOD': 3,
+    'IQD': 3,
+    'SYP': 2,
+    'LBP': 2,
+    'ILS': 2,
+    'EGP': 2,
+    'SDG': 2,
+    'LYD': 3,
+    'TND': 3,
+    'DZD': 2,
+    'MAD': 2,
+    'MRU': 2,
+    'SOS': 2,
+    'DJF': 0,
+    'KMF': 0,
+    'TRY': 2,
+    'PKR': 2,
+    'CAD': 2,
+    'AUD': 2,
+    'CHF': 2,
+    'CNY': 2,
+    'MYR': 2,
+    'JPY': 0,
   };
 
   group('the catalogue', () {
+    test('every currency is pinned here and agrees with ISO 4217', () {
+      // The published list, not anybody's memory of it.
+      final Map<String, int> iso = <String, int>{
+        for (final String line
+            in File('test/fixtures/iso4217_list_one.tsv').readAsLinesSync())
+          if (!line.startsWith('#') && int.tryParse(line.split('\t')[2]) != null)
+            line.split('\t')[0]: int.parse(line.split('\t')[2]),
+      };
+      expect(iso, hasLength(greaterThan(150)));
+      for (final AppCurrency currency in AppCurrency.values) {
+        expect(iso[currency.code], currency.decimals, reason: currency.code);
+        expect(shippedDecimals, contains(currency.code));
+      }
+    });
+
+    test('the whole Arab world is there', () {
+      // The members of the Arab League. Palestine has no currency of its own:
+      // the shekel and the Jordanian dinar are what is used.
+      for (final String code in <String>[
+        'DZD', 'BHD', 'KMF', 'DJF', 'EGP', 'IQD', 'JOD', 'KWD', 'LBP', 'LYD',
+        'MRU', 'MAD', 'OMR', 'ILS', 'QAR', 'SAR', 'SOS', 'SDG', 'SYP', 'TND',
+        'AED', 'YER', //
+      ]) {
+        expect(AppCurrency.tryParse(code), isNotNull, reason: code);
+      }
+    });
+
     test('a shipped currency never changes its decimals', () {
       shippedDecimals.forEach((String code, int decimals) {
         expect(
@@ -68,13 +124,28 @@ void main() {
     });
 
     test('the ceiling of a shipped currency is not lowered', () {
-      for (final String code in shippedDecimals.keys) {
+      // Records already stored up to it would fail validation. The first seven
+      // shipped with a billion; the rest are pinned from 1.5.0.
+      const Map<String, int> raised = <String, int>{
+        'IQD': 50000000000,
+        'SYP': 50000000000,
+        'LBP': 500000000000,
+        'SDG': 50000000000,
+        'DZD': 50000000000,
+        'SOS': 50000000000,
+        'DJF': 50000000000,
+        'KMF': 50000000000,
+        'PKR': 50000000000,
+        'JPY': 50000000000,
+      };
+      for (final AppCurrency currency in AppCurrency.values) {
         expect(
-          AmountRules.maxMinorFor(AppCurrency.tryParse(code)!),
-          greaterThanOrEqualTo(AmountRules.maxMinor),
-          reason: 'records already stored in $code would fail validation',
+          currency.maxMajor,
+          greaterThanOrEqualTo(raised[currency.code] ?? 1000000000),
+          reason: currency.code,
         );
       }
+      expect(AmountRules.maxMinorFor(AppCurrency.inr), AmountRules.maxMinor);
     });
   });
 

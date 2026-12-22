@@ -174,6 +174,7 @@ class _ObligationFormScreenState extends ConsumerState<ObligationFormScreen> {
                   context,
                   value: currency,
                   suggested: ref.read(regionCurrencyProvider),
+                  inUse: ref.read(currenciesInUseProvider),
                 );
                 if (picked != null && mounted) {
                   setState(() => _currency = picked);

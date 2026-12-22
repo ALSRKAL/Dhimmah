@@ -300,6 +300,7 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
                     context,
                     value: _currency ?? AppCurrency.inr,
                     suggested: ref.read(regionCurrencyProvider),
+                    inUse: ref.read(currenciesInUseProvider),
                   );
                   if (picked != null && mounted) {
                     setState(() {

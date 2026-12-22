@@ -41,19 +41,6 @@ AppCurrency? currencyOfCountry(String? country) {
   return _countryCurrencies[country.toUpperCase()];
 }
 
-/// Every currency, [first] at the top and the rest in their usual order.
-///
-/// Used by every currency picker, so the suggested currency is in the same
-/// place everywhere it is offered.
-List<AppCurrency> currenciesWithFirst(AppCurrency? first) {
-  if (first == null) return AppCurrency.values;
-  return <AppCurrency>[
-    first,
-    for (final AppCurrency currency in AppCurrency.values)
-      if (currency != first) currency,
-  ];
-}
-
 /// A zone for a place — `Area/City` — rather than an offset (`Etc/GMT+3`) or a
 /// plain `UTC`.
 bool _namesAPlace(String zone) => zone.contains('/') && !zone.startsWith('Etc/');
@@ -69,6 +56,38 @@ const Map<String, AppCurrency> _countryCurrencies = <String, AppCurrency>{
   'YE': AppCurrency.yer,
   'SA': AppCurrency.sar,
   'AE': AppCurrency.aed,
+  // The rest of the Arab world. Not Palestine (`PS`): the shekel, the dinar and
+  // the dollar are all everyday money there, so naming one would be a guess.
+  'KW': AppCurrency.kwd,
+  'QA': AppCurrency.qar,
+  'BH': AppCurrency.bhd,
+  'OM': AppCurrency.omr,
+  'JO': AppCurrency.jod,
+  'IQ': AppCurrency.iqd,
+  'SY': AppCurrency.syp,
+  'LB': AppCurrency.lbp,
+  'EG': AppCurrency.egp,
+  'SD': AppCurrency.sdg,
+  'LY': AppCurrency.lyd,
+  'TN': AppCurrency.tnd,
+  'DZ': AppCurrency.dzd,
+  'MA': AppCurrency.mad,
+  'EH': AppCurrency.mad,
+  'MR': AppCurrency.mru,
+  'SO': AppCurrency.sos,
+  'DJ': AppCurrency.djf,
+  'KM': AppCurrency.kmf,
+  // Common among Arabic speakers abroad.
+  'IL': AppCurrency.ils,
+  'TR': AppCurrency.tryLira,
+  'PK': AppCurrency.pkr,
+  'CA': AppCurrency.cad,
+  'AU': AppCurrency.aud,
+  'CH': AppCurrency.chf,
+  'LI': AppCurrency.chf,
+  'CN': AppCurrency.cny,
+  'MY': AppCurrency.myr,
+  'JP': AppCurrency.jpy,
   // The United Kingdom and the Crown Dependencies, whose local notes are
   // sterling: ISO 4217 gives them no code of their own. Gibraltar, the
   // Falklands and St Helena have pounds of their own, and are left out.
@@ -145,6 +164,85 @@ const Map<String, String> _zoneCountries = <String, String>{
   'Asia/Aden': 'YE',
   'Asia/Riyadh': 'SA',
   'Asia/Dubai': 'AE',
+  // The rest of the Arab world. Asia/Gaza and Asia/Hebron are left out on
+  // purpose; see `PS` above.
+  'Asia/Kuwait': 'KW',
+  'Asia/Qatar': 'QA',
+  'Asia/Bahrain': 'BH',
+  'Asia/Muscat': 'OM',
+  'Asia/Amman': 'JO',
+  'Asia/Baghdad': 'IQ',
+  'Asia/Damascus': 'SY',
+  'Asia/Beirut': 'LB',
+  'Africa/Cairo': 'EG',
+  'Africa/Khartoum': 'SD',
+  'Africa/Tripoli': 'LY',
+  'Africa/Tunis': 'TN',
+  'Africa/Algiers': 'DZ',
+  'Africa/Casablanca': 'MA',
+  'Africa/El_Aaiun': 'EH',
+  'Africa/Nouakchott': 'MR',
+  'Africa/Mogadishu': 'SO',
+  'Africa/Djibouti': 'DJ',
+  'Indian/Comoro': 'KM',
+  // Common among Arabic speakers abroad.
+  'Asia/Jerusalem': 'IL',
+  'Asia/Tel_Aviv': 'IL',
+  'Europe/Istanbul': 'TR',
+  'Asia/Istanbul': 'TR',
+  'Asia/Karachi': 'PK',
+  'Europe/Zurich': 'CH',
+  'Europe/Vaduz': 'LI',
+  'Asia/Shanghai': 'CN',
+  'Asia/Urumqi': 'CN',
+  'Asia/Chongqing': 'CN',
+  'Asia/Harbin': 'CN',
+  'Asia/Kashgar': 'CN',
+  'Asia/Kuala_Lumpur': 'MY',
+  'Asia/Kuching': 'MY',
+  'Asia/Tokyo': 'JP',
+  'America/Toronto': 'CA',
+  'America/Montreal': 'CA',
+  'America/Vancouver': 'CA',
+  'America/Edmonton': 'CA',
+  'America/Winnipeg': 'CA',
+  'America/Halifax': 'CA',
+  'America/St_Johns': 'CA',
+  'America/Regina': 'CA',
+  'America/Moncton': 'CA',
+  'America/Glace_Bay': 'CA',
+  'America/Goose_Bay': 'CA',
+  'America/Whitehorse': 'CA',
+  'America/Dawson': 'CA',
+  'America/Dawson_Creek': 'CA',
+  'America/Fort_Nelson': 'CA',
+  'America/Creston': 'CA',
+  'America/Yellowknife': 'CA',
+  'America/Inuvik': 'CA',
+  'America/Iqaluit': 'CA',
+  'America/Rankin_Inlet': 'CA',
+  'America/Resolute': 'CA',
+  'America/Cambridge_Bay': 'CA',
+  'America/Swift_Current': 'CA',
+  'America/Thunder_Bay': 'CA',
+  'America/Nipigon': 'CA',
+  'America/Rainy_River': 'CA',
+  'America/Pangnirtung': 'CA',
+  'America/Atikokan': 'CA',
+  'America/Blanc-Sablon': 'CA',
+  'Australia/Sydney': 'AU',
+  'Australia/Melbourne': 'AU',
+  'Australia/Brisbane': 'AU',
+  'Australia/Perth': 'AU',
+  'Australia/Adelaide': 'AU',
+  'Australia/Hobart': 'AU',
+  'Australia/Darwin': 'AU',
+  'Australia/Canberra': 'AU',
+  'Australia/Lindeman': 'AU',
+  'Australia/Broken_Hill': 'AU',
+  'Australia/Eucla': 'AU',
+  'Australia/Currie': 'AU',
+  'Australia/Lord_Howe': 'AU',
   'Europe/London': 'GB',
   'Europe/Belfast': 'GB',
   'Europe/Isle_of_Man': 'IM',

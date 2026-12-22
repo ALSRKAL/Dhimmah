@@ -4879,6 +4879,204 @@ abstract class AppLocalizations {
   /// **'ريال يمني'**
   String get currencyNameYer;
 
+  /// No description provided for @currencyNameKwd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار كويتي'**
+  String get currencyNameKwd;
+
+  /// No description provided for @currencyNameQar.
+  ///
+  /// In ar, this message translates to:
+  /// **'ريال قطري'**
+  String get currencyNameQar;
+
+  /// No description provided for @currencyNameBhd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار بحريني'**
+  String get currencyNameBhd;
+
+  /// No description provided for @currencyNameOmr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ريال عُماني'**
+  String get currencyNameOmr;
+
+  /// No description provided for @currencyNameJod.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار أردني'**
+  String get currencyNameJod;
+
+  /// No description provided for @currencyNameIqd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار عراقي'**
+  String get currencyNameIqd;
+
+  /// No description provided for @currencyNameSyp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة سورية جديدة'**
+  String get currencyNameSyp;
+
+  /// No description provided for @currencyNameLbp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة لبنانية'**
+  String get currencyNameLbp;
+
+  /// No description provided for @currencyNameIls.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيكل'**
+  String get currencyNameIls;
+
+  /// No description provided for @currencyNameEgp.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه مصري'**
+  String get currencyNameEgp;
+
+  /// No description provided for @currencyNameSdg.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه سوداني'**
+  String get currencyNameSdg;
+
+  /// No description provided for @currencyNameLyd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار ليبي'**
+  String get currencyNameLyd;
+
+  /// No description provided for @currencyNameTnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار تونسي'**
+  String get currencyNameTnd;
+
+  /// No description provided for @currencyNameDzd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار جزائري'**
+  String get currencyNameDzd;
+
+  /// No description provided for @currencyNameMad.
+  ///
+  /// In ar, this message translates to:
+  /// **'درهم مغربي'**
+  String get currencyNameMad;
+
+  /// No description provided for @currencyNameMru.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقية موريتانية'**
+  String get currencyNameMru;
+
+  /// No description provided for @currencyNameSos.
+  ///
+  /// In ar, this message translates to:
+  /// **'شلن صومالي'**
+  String get currencyNameSos;
+
+  /// No description provided for @currencyNameDjf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك جيبوتي'**
+  String get currencyNameDjf;
+
+  /// No description provided for @currencyNameKmf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك قمري'**
+  String get currencyNameKmf;
+
+  /// No description provided for @currencyNameTry.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة تركية'**
+  String get currencyNameTry;
+
+  /// No description provided for @currencyNamePkr.
+  ///
+  /// In ar, this message translates to:
+  /// **'روبية باكستانية'**
+  String get currencyNamePkr;
+
+  /// No description provided for @currencyNameCad.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار كندي'**
+  String get currencyNameCad;
+
+  /// No description provided for @currencyNameAud.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار أسترالي'**
+  String get currencyNameAud;
+
+  /// No description provided for @currencyNameChf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك سويسري'**
+  String get currencyNameChf;
+
+  /// No description provided for @currencyNameCny.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوان صيني'**
+  String get currencyNameCny;
+
+  /// No description provided for @currencyNameMyr.
+  ///
+  /// In ar, this message translates to:
+  /// **'رينغيت ماليزي'**
+  String get currencyNameMyr;
+
+  /// No description provided for @currencyNameJpy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ين ياباني'**
+  String get currencyNameJpy;
+
+  /// No description provided for @currencySearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الدولة أو الرمز'**
+  String get currencySearchHint;
+
+  /// No description provided for @currencySearchEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عملة بهذا الاسم.'**
+  String get currencySearchEmpty;
+
+  /// No description provided for @currencySectionNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقرب إليك'**
+  String get currencySectionNear;
+
+  /// No description provided for @currencySectionArab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملات عربية'**
+  String get currencySectionArab;
+
+  /// No description provided for @currencySectionOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملات أخرى'**
+  String get currencySectionOther;
+
+  /// No description provided for @onboardingAllCurrencies.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العملات'**
+  String get onboardingAllCurrencies;
+
   /// Marks the currency of the place the phone is in, worked out from its time zone and region settings, in every currency picker.
   ///
   /// In ar, this message translates to:

@@ -38,7 +38,8 @@ void main() {
   ///
   /// Version 2 added indexes, version 3 added `debt_people`, version 4 added the
   /// auto-backup switch to settings, version 5 changed no column — it made
-  /// `system` a stored language — and version 6 added `incomes`. The tables are
+  /// `system` a stored language — version 6 added `incomes`, and version 7
+  /// changed nothing but the number. The tables are
   /// otherwise identical, which is exactly what makes this a faithful fixture
   /// rather than a hand-written approximation of one.
   ///
@@ -798,7 +799,7 @@ void main() {
       return out;
     }
 
-    for (final int version in <int>[1, 2, 3, 4, 5]) {
+    for (final int version in <int>[1, 2, 3, 4, 5, 6]) {
       test('a version $version file arrives with every row and every balance',
           () async {
         final File file = File('${temp.path}/whole-v$version.sqlite');
@@ -883,6 +884,52 @@ void main() {
         expect(totals(after), totals(before), reason: 'a ledger total moved');
       });
     }
+  });
+
+  group('a version 6 file upgrading to the wider list of currencies', () {
+    /// Every table and index as the file describes them.
+    Future<List<String>> shape(AppDatabase db) async => <String>[
+          for (final QueryRow row in await db
+              .customSelect(
+                'SELECT name, sql FROM sqlite_master ORDER BY name',
+              )
+              .get())
+            '${row.read<String>('name')}: ${row.readNullable<String>('sql')}',
+        ];
+
+    test('only the version number changes', () async {
+      final File file = File('${temp.path}/v6.sqlite');
+      final AppDatabase old = AppDatabase(NativeDatabase(file));
+      await seed(old);
+      final List<String> before = await shape(old);
+      await downgrade(old, 6);
+      await old.close();
+
+      final AppDatabase db = await open(file);
+      addTearDown(db.close);
+      expect(await shape(db), before);
+      // An older build refuses a file by this number: it would read a currency
+      // it does not know as rupees, and write it back as rupees.
+      final QueryRow version =
+          await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 7);
+    });
+
+    test('and it can hold a currency 1.4.0 did not have', () async {
+      final File file = await oldDatabase(6);
+      final AppDatabase db = await open(file);
+      await db.customStatement(
+        "UPDATE debts SET currency_code = 'KWD', principal_minor = 12345 "
+        "WHERE id = 'd2'",
+      );
+      await db.close();
+      final AppDatabase again = await open(file);
+      addTearDown(again.close);
+      final DebtRow debt = (await again.debtsDao.getAll())
+          .firstWhere((DebtRow row) => row.id == 'd2');
+      expect(AppCurrency.tryParse(debt.currencyCode), AppCurrency.kwd);
+      expect(debt.principalMinor, 12345);
+    });
   });
 
   test('a file written by a newer build is refused, not half-read', () async {

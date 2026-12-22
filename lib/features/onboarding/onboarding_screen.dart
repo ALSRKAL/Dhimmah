@@ -8,7 +8,6 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/formatting/app_formatting.dart';
 import '../../core/money/currency.dart';
-import '../../core/money/region_currency.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_palette.dart';
@@ -16,6 +15,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/dhimmah_logo.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/enums/preference_enums.dart';
 import '../../domain/enums/recurrence.dart';
@@ -613,6 +613,17 @@ class _CurrencyStep extends StatelessWidget {
   final ValueChanged<AppCurrency> onSelected;
   final VoidCallback onContinue;
 
+  /// The few offered without opening the full list.
+  static const List<AppCurrency> _common = <AppCurrency>[
+    AppCurrency.inr,
+    AppCurrency.usd,
+    AppCurrency.sar,
+    AppCurrency.aed,
+    AppCurrency.yer,
+    AppCurrency.eur,
+    AppCurrency.gbp,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations localizations = AppLocalizations.of(context);
@@ -629,7 +640,29 @@ class _CurrencyStep extends StatelessWidget {
           body: localizations.onboardingCurrencyBody,
         ),
         const SizedBox(height: AppSpacing.xl),
-        for (final AppCurrency currency in currenciesWithFirst(suggested))
+        // Above the list rather than under it: a person whose currency is not
+        // among the first few should not have to scroll to learn it exists.
+        OutlinedButton.icon(
+          onPressed: () async {
+            final AppCurrency? picked = await pickCurrency(
+              context,
+              value: selected,
+              suggested: suggested,
+              title: localizations.onboardingCurrencyTitle,
+            );
+            if (picked != null) onSelected(picked);
+          },
+          icon: const Icon(AppIcons.search, size: 20),
+          label: Text(localizations.onboardingAllCurrencies),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final AppCurrency currency in <AppCurrency>{
+          ?suggested,
+          // Chosen from the full list: shown here too, or the step would look
+          // as if nothing were selected.
+          if (!_common.contains(selected)) selected,
+          ..._common,
+        })
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _CurrencyOption(

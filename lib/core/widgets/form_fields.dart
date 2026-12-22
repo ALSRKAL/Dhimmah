@@ -6,11 +6,11 @@ import '../../l10n/enum_labels.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../formatting/app_formatting.dart';
 import '../money/currency.dart';
-import '../money/region_currency.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../utils/money_input.dart';
+import 'currency_picker_sheet.dart';
 import 'directional_field.dart';
 
 /// A labelled text field with consistent spacing and error presentation.
@@ -536,12 +536,17 @@ class OptionField<T> extends StatelessWidget {
     this.title,
     this.icon = AppIcons.tune,
     this.errorText,
+    this.picker,
     super.key,
   });
 
   final String label;
   final T value;
   final List<T> options;
+
+  /// Opens a list of its own instead of the plain one, for options that need
+  /// more than a label.
+  final Future<T?> Function(BuildContext context)? picker;
   final String Function(T option) labelOf;
   final IconData Function(T option)? iconOf;
 
@@ -576,28 +581,35 @@ class OptionField<T> extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final T? picked = await showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext sheetContext) => OptionSheet<T>(
-        title: title ?? label,
-        value: value,
-        options: options,
-        labelOf: labelOf,
-        iconOf: iconOf,
-        subtitleOf: subtitleOf,
-      ),
-    );
+    final T? picked = picker != null
+        ? await picker!(context)
+        : await showModalBottomSheet<T>(
+            context: context,
+            isScrollControlled: true,
+            builder: (BuildContext sheetContext) => OptionSheet<T>(
+              title: title ?? label,
+              value: value,
+              options: options,
+              labelOf: labelOf,
+              iconOf: iconOf,
+              subtitleOf: subtitleOf,
+            ),
+          );
     if (picked != null && picked != value && context.mounted) onChanged(picked);
   }
 }
 
-/// Opens the currency list, the place's own currency first. Returns the pick,
-/// or null when the sheet is dismissed or the same currency is chosen.
+/// Opens the currency list. Returns the pick, or null when the sheet is
+/// dismissed or the same currency is chosen.
+///
+/// [suggested] is the currency of the place the phone is in, and [inUse] the
+/// ones the ledger already holds: both are offered before the rest.
 Future<AppCurrency?> pickCurrency(
   BuildContext context, {
   required AppCurrency value,
   AppCurrency? suggested,
+  List<AppCurrency> inUse = const <AppCurrency>[],
+  String? title,
 }) async {
   final AppLocalizations localizations = AppLocalizations.of(context);
   // The keyboard is put away first: the sheet's route gives focus back to the
@@ -606,15 +618,11 @@ Future<AppCurrency?> pickCurrency(
   final AppCurrency? picked = await showModalBottomSheet<AppCurrency>(
     context: context,
     isScrollControlled: true,
-    builder: (BuildContext sheetContext) => OptionSheet<AppCurrency>(
-      title: localizations.fieldCurrency,
+    builder: (BuildContext sheetContext) => CurrencyPickerSheet(
+      title: title ?? localizations.fieldCurrency,
       value: value,
-      options: currenciesWithFirst(suggested),
-      labelOf: (AppCurrency currency) => currency.codeAndSymbol,
-      subtitleOf: (AppCurrency currency) => currency == suggested
-          ? localizations.currencySuggestedForRegion
-          : null,
-      iconOf: (AppCurrency _) => AppIcons.payments,
+      suggested: suggested,
+      inUse: inUse,
     ),
   );
   if (context.mounted) await dropFocusAfterSheet(context);
@@ -643,11 +651,13 @@ class CurrencyField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.suggested,
+    this.inUse = const <AppCurrency>[],
     super.key,
   });
 
   final AppCurrency value;
   final AppCurrency? suggested;
+  final List<AppCurrency> inUse;
   final ValueChanged<AppCurrency> onChanged;
 
   @override
@@ -656,14 +666,15 @@ class CurrencyField extends StatelessWidget {
     return OptionField<AppCurrency>(
       label: localizations.fieldCurrency,
       value: value,
-      options: currenciesWithFirst(suggested),
+      options: AppCurrency.values,
       labelOf: (AppCurrency currency) => currency.codeAndSymbol,
-      subtitleOf: (AppCurrency currency) => currency == suggested
-          ? localizations.currencySuggestedForRegion
-          : null,
-      iconOf: (AppCurrency _) => AppIcons.payments,
-      title: localizations.fieldCurrency,
       icon: AppIcons.payments,
+      picker: (BuildContext context) => pickCurrency(
+        context,
+        value: value,
+        suggested: suggested,
+        inUse: inUse,
+      ),
       onChanged: onChanged,
     );
   }
