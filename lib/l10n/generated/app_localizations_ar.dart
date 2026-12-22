@@ -2172,7 +2172,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateRestartAndInstall => 'إعادة التشغيل والتحديث';
 
   @override
+  String validationAmountDecimals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هذه العملة تقبل $count خانات عشرية على الأكثر.',
+      two: 'هذه العملة تقبل خانتين عشريتين على الأكثر.',
+      zero: 'هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get validationAmountTooLarge => 'المبلغ كبير جدًا.';
+
+  @override
+  String get validationCurrencyChangeBlocked =>
+      'لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.';
 
   @override
   String get validationDayOfMonth => 'اختر يومًا بين 1 و 31.';

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/formatting/app_formatting.dart';
 import '../../core/money/currency.dart';
+import '../../core/money/rescale.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -301,7 +302,8 @@ class _ObligationFormScreenState extends ConsumerState<ObligationFormScreen> {
     final AppLocalizations localizations = AppLocalizations.of(context);
     final int? amount = _amountMinor;
     setState(() {
-      _amountError = amount == null || !isAmountWithinRange(amount)
+      _amountError = amount == null || 
+              !isAmountWithinRange(amount, _currency ?? AppCurrency.inr)
           ? localizations.validationInvalidAmount
           : null;
     });
@@ -339,6 +341,10 @@ class _ObligationFormScreenState extends ConsumerState<ObligationFormScreen> {
       if (!mounted) return;
       AppFeedback.info(context, localizations.recordSaved);
       context.pop();
+    } on CurrencyChangeNotPossibleException {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      AppFeedback.error(context, localizations.validationCurrencyChangeBlocked);
     } on Object {
       if (!mounted) return;
       setState(() => _busy = false);

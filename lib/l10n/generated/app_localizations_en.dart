@@ -2156,7 +2156,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRestartAndInstall => 'Restart and update';
 
   @override
+  String validationAmountDecimals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This currency takes $count decimals at most.',
+      zero: 'This currency has no decimals. Enter a whole amount.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get validationAmountTooLarge => 'That amount is too large.';
+
+  @override
+  String get validationCurrencyChangeBlocked =>
+      'The currency can\'t be changed: some recorded amounts can\'t be written as they are in the new one.';
 
   @override
   String get validationDayOfMonth => 'Choose a day between 1 and 31.';

@@ -9,6 +9,7 @@ import '../../core/formatting/app_formatting.dart';
 import '../../core/money/money.dart';
 import '../../core/share/share_origin.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/money_input.dart';
 import '../../domain/entities/activity_entry.dart';
 import '../../domain/entities/debt.dart';
 import '../../domain/entities/income.dart';
@@ -251,7 +252,7 @@ class DataExportService {
           _csvCell(_participantNames(debt, nameById)),
           _csvCell(debt.title),
           debt.direction.name,
-          (debt.principalMinor / debt.currency.minorFactor).toStringAsFixed(2),
+          formatMinorForInput(debt.principalMinor, debt.currency),
           debt.currency.code,
           _csvCell(debt.note ?? ''),
         ].join(','),
@@ -269,8 +270,7 @@ class DataExportService {
           '',
           _csvCell(income.name),
           'incoming',
-          (income.amountMinor / income.currency.minorFactor)
-              .toStringAsFixed(2),
+          formatMinorForInput(income.amountMinor, income.currency),
           income.currency.code,
           _csvCell(income.note ?? ''),
         ].join(','),
@@ -289,8 +289,7 @@ class DataExportService {
           ),
           _csvCell(debt?.title ?? ''),
           debt?.direction.name ?? '',
-          (payment.amountMinor / payment.currency.minorFactor)
-              .toStringAsFixed(2),
+          formatMinorForInput(payment.amountMinor, payment.currency),
           payment.currency.code,
           _csvCell(payment.note ?? ''),
         ].join(','),

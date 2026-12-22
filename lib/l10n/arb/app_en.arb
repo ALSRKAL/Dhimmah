@@ -1109,7 +1109,16 @@
   "updateReadyBody": "The download finished. Google Play will install it and restart Dhimmah.",
   "updateReadyTitle": "The update is ready to install",
   "updateRestartAndInstall": "Restart and update",
+  "validationAmountDecimals": "{count, plural, =0{This currency has no decimals. Enter a whole amount.} other{This currency takes {count} decimals at most.}}",
+  "@validationAmountDecimals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "validationAmountTooLarge": "That amount is too large.",
+  "validationCurrencyChangeBlocked": "The currency can't be changed: some recorded amounts can't be written as they are in the new one.",
   "validationDayOfMonth": "Choose a day between 1 and 31.",
   "validationDueBeforeIssue": "The due date is before the record date.",
   "validationEndBeforeStart": "The end date is before the start date.",

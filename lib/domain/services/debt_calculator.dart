@@ -176,7 +176,12 @@ abstract final class DebtCalculator {
     out.sort((CurrencyTotals a, CurrencyTotals b) {
       final int byCount = b.totalCount.compareTo(a.totalCount);
       if (byCount != 0) return byCount;
-      return b.iOweMinor.compareTo(a.iOweMinor);
+      return compareMagnitude(
+        b.iOweMinor,
+        b.currency,
+        a.iOweMinor,
+        a.currency,
+      );
     });
     return out;
   }
@@ -215,6 +220,29 @@ abstract final class DebtCalculator {
     };
   }
 
+  /// Orders two figures by the number the user reads, for lists that hold more
+  /// than one currency.
+  ///
+  /// It is not a comparison of value — there is no exchange rate — only of size
+  /// on screen. Minor units cannot be compared directly: 5.000 with three
+  /// decimals is stored as a larger integer than 40.00 with two.
+  static int compareMagnitude(
+    int a,
+    AppCurrency aCurrency,
+    int b,
+    AppCurrency bCurrency,
+  ) {
+    if (aCurrency.decimals == bCurrency.decimals) return a.compareTo(b);
+    return (a / aCurrency.minorFactor).compareTo(b / bCurrency.minorFactor);
+  }
+
+  static int _compareRemaining(DebtView a, DebtView b) => compareMagnitude(
+        a.remainingMinor,
+        a.currency,
+        b.remainingMinor,
+        b.currency,
+      );
+
   /// Orders views for display. Records without a due date always sort last when
   /// ordering by date, because "someday" is not more urgent than "Tuesday".
   static List<DebtView> sort(
@@ -229,9 +257,9 @@ abstract final class DebtCalculator {
       case DebtSortOrder.dueDateLatest:
         out.sort((a, b) => _compareDue(a, b, asOf, ascending: false));
       case DebtSortOrder.amountHighest:
-        out.sort((a, b) => b.remainingMinor.compareTo(a.remainingMinor));
+        out.sort((a, b) => _compareRemaining(b, a));
       case DebtSortOrder.amountLowest:
-        out.sort((a, b) => a.remainingMinor.compareTo(b.remainingMinor));
+        out.sort((a, b) => _compareRemaining(a, b));
       case DebtSortOrder.recentlyAdded:
         out.sort((a, b) => b.debt.createdAt.compareTo(a.debt.createdAt));
       case DebtSortOrder.oldestAdded:

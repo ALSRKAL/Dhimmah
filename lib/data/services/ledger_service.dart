@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../../core/money/currency.dart';
 import '../../core/money/money.dart';
+import '../../core/money/rescale.dart';
 import '../../core/notifications/notification_composer.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/utils/dates.dart';
@@ -209,10 +210,27 @@ class LedgerService {
   /// reaching this means a caller skipped that. Failing here is deliberate: a
   /// silently stored zero or negative amount corrupts every total derived from
   /// it, and a negative *payment* would make the remaining balance grow.
-  static void _requireValidAmount(int minorUnits, String what) {
-    if (!AmountRules.isValid(minorUnits)) {
+  static void _requireValidAmount(
+    int minorUnits,
+    AppCurrency currency,
+    String what,
+  ) {
+    if (!AmountRules.isValid(minorUnits, currency)) {
       throw InvalidAmountException(what, minorUnits);
     }
+  }
+
+  /// A stored figure as [to] writes it, or a refusal.
+  ///
+  /// Used on the figures that follow a record when its currency is corrected.
+  /// Thrown inside the edit's transaction, so either every figure moves or none
+  /// does.
+  static int _inCurrency(int minorUnits, AppCurrency from, AppCurrency to) {
+    final int moved = Money(minorUnits, from).rescaleTo(to).minorUnits;
+    if (moved > AmountRules.maxMinorFor(to)) {
+      throw CurrencyChangeNotPossibleException(from, to);
+    }
+    return moved;
   }
 
   /// Refuses a record that names nobody, and drops blanks and repeats.
@@ -228,7 +246,7 @@ class LedgerService {
   }
 
   Future<List<Debt>> createDebts(DebtDraft draft) async {
-    _requireValidAmount(draft.principalMinor, 'debt principal');
+    _requireValidAmount(draft.principalMinor, draft.currency, 'debt principal');
     final List<String> personIds = _requireParticipants(draft.personIds);
     final DateTime now = clock();
     // One independent debt per participant, each carrying the full amount.
@@ -369,7 +387,7 @@ class LedgerService {
   }
 
   Future<void> updateDebt(String id, DebtDraft draft) async {
-    _requireValidAmount(draft.principalMinor, 'debt principal');
+    _requireValidAmount(draft.principalMinor, draft.currency, 'debt principal');
     final List<String> personIds = _requireParticipants(draft.personIds);
 
     // One transaction: the record, the payments that follow its currency and
@@ -413,12 +431,22 @@ class LedgerService {
       // the payments must follow it — otherwise a debt retagged from rupees to
       // dollars keeps rupee payments and the two get summed as though they were
       // the same unit, which is a wrong number, not a missing feature.
+      //
+      // The figure follows too: a payment of 10.00 dollars is stored as 1000,
+      // and 1000 in a currency with three decimals is 1.000.
       if (existing.currency != updated.currency) {
         final List<Payment> existingPayments = await payments.forDebt(id);
         for (final Payment payment in existingPayments) {
           if (payment.currency == updated.currency) continue;
           await payments.save(
-            payment.copyWith(currency: updated.currency),
+            payment.copyWith(
+              amountMinor: _inCurrency(
+                payment.amountMinor,
+                payment.currency,
+                updated.currency,
+              ),
+              currency: updated.currency,
+            ),
           );
         }
       }
@@ -549,7 +577,6 @@ class LedgerService {
   /// Returns the created payment so the caller can offer an undo that removes
   /// exactly what it just added.
   Future<Payment> recordPayment(String debtId, PaymentDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'payment');
     // The payment, its feed entry, the closing stamp and a recurring debt's next
     // period are one write: a failure part-way must not leave a paid-off debt
     // open, or an open one with nothing to show for the money.
@@ -560,6 +587,7 @@ class LedgerService {
           'Cannot record a payment for a debt that no longer exists',
         );
       }
+      _requireValidAmount(draft.amountMinor, debt.currency, 'payment');
       // A legacy shared debt names several people on one pot: any payment on
       // it would settle everyone at once. New payments are refused until the
       // user splits it into independent debts after reviewing its history.
@@ -595,10 +623,10 @@ class LedgerService {
   }
 
   Future<void> updatePayment(String id, PaymentDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'payment');
     final bool found = await _db.transaction(() async {
       final Payment? existing = await payments.getById(id);
       if (existing == null) return false;
+      _requireValidAmount(draft.amountMinor, existing.currency, 'payment');
       // Correcting a payment on a legacy shared debt moves everyone's balance
       // together, exactly like a new one would — so it waits for the split too.
       final String? debtId = existing.debtId;
@@ -656,10 +684,22 @@ class LedgerService {
       if (payer != null && await people.getById(payer) == null) {
         toRestore = toRestore.copyWith(personId: null);
       }
+      final Debt? debt =
+          debtId == null ? null : await debts.getById(debtId);
+      if (debt != null && debt.currency != toRestore.currency) {
+        // The record's currency was corrected while the undo was on screen, and
+        // its other payments followed. This one follows as well.
+        toRestore = toRestore.copyWith(
+          amountMinor: _inCurrency(
+            toRestore.amountMinor,
+            toRestore.currency,
+            debt.currency,
+          ),
+          currency: debt.currency,
+        );
+      }
       await payments.save(toRestore);
 
-      if (debtId == null) return;
-      final Debt? debt = await debts.getById(debtId);
       if (debt == null) return;
       await _applyClosureOutcome(debt, announce: false);
     });
@@ -897,7 +937,7 @@ class LedgerService {
   ///
   /// Returns what was written, so the caller can offer one undo for the group.
   Future<List<Payment>> recordPersonPayment(PersonPaymentDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'payment');
+    _requireValidAmount(draft.amountMinor, draft.currency, 'payment');
 
     final List<Payment> created = await _db.transaction(() async {
       final List<DebtView> candidates = await _openDebtsFor(
@@ -1073,7 +1113,7 @@ class LedgerService {
   // --- Obligations ---------------------------------------------------------
 
   Future<Obligation> createObligation(ObligationDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'obligation amount');
+    _requireValidAmount(draft.amountMinor, draft.currency, 'obligation amount');
     final DateTime now = clock();
     final DateTime start = dateOnly(draft.startAt);
     final Obligation obligation = Obligation(
@@ -1116,7 +1156,7 @@ class LedgerService {
   }
 
   Future<void> updateObligation(String id, ObligationDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'obligation amount');
+    _requireValidAmount(draft.amountMinor, draft.currency, 'obligation amount');
     final bool found = await _db.transaction(() async {
       final Obligation? existing = await obligations.getById(id);
       if (existing == null) return false;
@@ -1149,6 +1189,26 @@ class LedgerService {
         updatedAt: clock(),
       );
       await obligations.save(updated);
+
+      // A period has no currency of its own: it is read in the commitment's.
+      // Its figure moves with the decimals, or a month already recorded would
+      // read ten times what it was. Its payment names its own currency and is
+      // left as it was paid.
+      if (existing.currency != updated.currency) {
+        final List<ObligationOccurrence> recorded =
+            await obligations.occurrencesFor(id);
+        for (final ObligationOccurrence occurrence in recorded) {
+          final int moved = _inCurrency(
+            occurrence.amountMinor,
+            existing.currency,
+            updated.currency,
+          );
+          if (moved == occurrence.amountMinor) continue;
+          await obligations.saveOccurrence(
+            occurrence.copyWith(amountMinor: moved, updatedAt: clock()),
+          );
+        }
+      }
 
       if (scheduleChanged) {
         // Paid periods are history and stay untouched; the periods the new
@@ -1224,7 +1284,7 @@ class LedgerService {
   /// has no state to keep and nothing to be reminded about. The only thing this
   /// write changes is the month's budget reading, which is derived.
   Future<Income> createIncome(IncomeDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'income amount');
+    _requireValidAmount(draft.amountMinor, draft.currency, 'income amount');
     final Income income = newIncome(draft: draft, now: clock());
     await _db.transaction(() async {
       await incomes.save(income);
@@ -1247,7 +1307,7 @@ class LedgerService {
   /// every month reads from now on and rewrites no history. That is the whole
   /// reason income is kept as a rule rather than as a record per payslip.
   Future<void> updateIncome(String id, IncomeDraft draft) async {
-    _requireValidAmount(draft.amountMinor, 'income amount');
+    _requireValidAmount(draft.amountMinor, draft.currency, 'income amount');
     await _db.transaction(() async {
       final Income? existing = await incomes.getById(id);
       if (existing == null) return;

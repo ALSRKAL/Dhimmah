@@ -201,6 +201,9 @@ class _AmountFieldState extends State<AmountField> {
   /// Whether what is typed is currently past what the parser will accept.
   bool _rejected = false;
 
+  /// Whether what is typed has a fraction the currency has no place for.
+  bool _tooPrecise = false;
+
   @override
   void initState() {
     super.initState();
@@ -217,6 +220,31 @@ class _AmountFieldState extends State<AmountField> {
     _focus.addListener(_handleFocusChange);
   }
 
+  /// Reads the same text again when the currency under it changes.
+  ///
+  /// The caller holds minor units, and the same text is a different number of
+  /// them in a currency with other decimals: `10.00` is 1000 cents and 10000
+  /// fils. Without this the form would save a tenth of what is on screen.
+  @override
+  void didUpdateWidget(AmountField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final AppCurrency from = oldWidget.currency;
+    final AppCurrency to = widget.currency;
+    if (from.decimals == to.decimals && from.maxMajor == to.maxMajor) return;
+    // After the frame: the answer goes to the form through a callback that
+    // rebuilds it, which it may not do while it is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.currency != to) return;
+      final String? text =
+          amountTextForCurrency(_controller.text, from: from, to: to);
+      if (text != null && text != _controller.text) {
+        _controller.text = text; // Its listener reads it.
+      } else {
+        _handleChange(cannotHold: text == null);
+      }
+    });
+  }
+
   /// Shows the bar while the field has the keyboard, and takes it away after.
   void _handleFocusChange() {
     if (!mounted) return;
@@ -229,19 +257,26 @@ class _AmountFieldState extends State<AmountField> {
     setState(() {});
   }
 
-  void _handleChange() {
+  /// [cannotHold]: the text came from a currency with more decimals and has a
+  /// fraction this one would drop, so it is refused rather than cut.
+  void _handleChange({bool cannotHold = false}) {
     final String typed = _controller.text.trim();
-    final int? minor =
-        typed.isEmpty ? null : parseAmountToMinor(typed, widget.currency);
+    final int? minor = typed.isEmpty || cannotHold
+        ? null
+        : parseAmountToMinor(typed, widget.currency);
     final bool usable = minor != null && minor > 0;
     // Something is on screen the parser will not accept — past the ceiling, or
     // malformed. Silently keeping the last good value would store a different
     // number from the one on screen, so the field says so and tells the caller to
     // stop trusting the value it was last handed.
     final bool rejected = typed.isNotEmpty && !usable;
-    if (rejected != _rejected) {
+    final bool tooPrecise = rejected &&
+        (cannotHold ||
+            (widget.currency.decimals == 0 && fractionDigitsIn(typed) > 0));
+    if (rejected != _rejected || tooPrecise != _tooPrecise) {
       setState(() {
         _rejected = rejected;
+        _tooPrecise = tooPrecise;
         _error = rejected
             ? AppLocalizations.of(context).validationAmountTooLarge
             : null;
@@ -315,7 +350,10 @@ class _AmountFieldState extends State<AmountField> {
               hintStyle: theme.textTheme.headlineSmall?.copyWith(
                 color: palette.textTertiary,
               ),
-              errorText: widget.errorText ?? _error,
+              errorText: _tooPrecise
+                  ? AppLocalizations.of(context)
+                      .validationAmountDecimals(widget.currency.decimals)
+                  : widget.errorText ?? _error,
               // The symbol sits inline before the digits rather than in the
               // icon slot, so the amount reads as one phrase: "₹ 12,000".
               prefix: Padding(

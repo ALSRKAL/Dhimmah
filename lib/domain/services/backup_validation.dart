@@ -217,7 +217,7 @@ abstract final class BackupValidator {
       final String id = entry.key;
 
       final int? amount = _minorUnits(row, 'amountMinor', errors, 'debts', id);
-      if (amount != null && !AmountRules.isValid(amount)) {
+      if (amount != null && !_isAmount(amount, row['currency'])) {
         errors.add(BackupIssue(
           code: 'invalid_amount',
           detail: 'المبلغ $amount ليس مبلغًا صحيحًا',
@@ -293,7 +293,7 @@ abstract final class BackupValidator {
       final Map<String, Object?> row = entry.value;
       final String id = entry.key;
       final int? amount = _minorUnits(row, 'amountMinor', errors, 'payments', id);
-      if (amount != null && !AmountRules.isValid(amount)) {
+      if (amount != null && !_isAmount(amount, row['currency'])) {
         errors.add(BackupIssue(
           code: 'invalid_amount',
           detail: 'الدفعة $amount ليست مبلغًا صحيحًا',
@@ -352,7 +352,7 @@ abstract final class BackupValidator {
       _requiredText(row, 'name', errors, 'obligations', id);
       final int? amount =
           _minorUnits(row, 'amountMinor', errors, 'obligations', id);
-      if (amount != null && !AmountRules.isValid(amount)) {
+      if (amount != null && !_isAmount(amount, row['currency'])) {
         errors.add(BackupIssue(
           code: 'invalid_amount',
           detail: 'الالتزام $amount ليس مبلغًا صحيحًا',
@@ -408,7 +408,7 @@ abstract final class BackupValidator {
       }
       final int? amount =
           _minorUnits(row, 'amountMinor', errors, 'obligationOccurrences', id);
-      if (amount != null && !AmountRules.isValid(amount)) {
+      if (amount != null && !_isAmount(amount, obligations[obligationId]?['currency'])) {
         errors.add(BackupIssue(
           code: 'invalid_amount',
           detail: 'مبلغ الفترة $amount غير صحيح',
@@ -626,6 +626,16 @@ abstract final class BackupValidator {
         id: id,
       ));
     }
+  }
+
+  /// Whether [minorUnits] is an amount the app accepts in the currency [code]
+  /// names. A code nobody knows is reported by its own check, so here it only
+  /// has to be positive.
+  static bool _isAmount(int minorUnits, Object? code) {
+    final AppCurrency? currency = code is String ? AppCurrency.tryParse(code) : null;
+    return currency == null
+        ? minorUnits > 0
+        : AmountRules.isValid(minorUnits, currency);
   }
 
   /// Money must be an integer count of minor units.

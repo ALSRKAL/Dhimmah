@@ -1,5 +1,6 @@
 import '../../domain/services/amount_rules.dart';
 import '../money/currency.dart';
+import '../money/rescale.dart';
 
 /// Parsing and formatting for the amount input.
 ///
@@ -63,6 +64,10 @@ enum _SeparatorRole {
 /// one and twenty-three. That kind of silent misreading is exactly what makes a
 /// user stop trusting a ledger, so the reading is decided up front from the whole
 /// string rather than from whichever character arrived first.
+///
+/// A currency without decimals has no fraction to drop: `1.500` typed for one is
+/// far more likely to be fifteen hundred than one and a half, so it is refused
+/// rather than read as 1.
 int? parseAmountToMinor(String input, AppCurrency currency) {
   final String normalised = normaliseDigits(input).trim();
   if (normalised.isEmpty) return null;
@@ -119,10 +124,11 @@ int? parseAmountToMinor(String input, AppCurrency currency) {
   // Checked before scaling: 64-bit arithmetic wraps round, so a large enough
   // whole part times the minor factor came back as a small, valid-looking
   // amount — 184467440737095517 read as 0.84.
-  if (wholeValue > maxAmountMinor ~/ currency.minorFactor) return null;
+  if (wholeValue > currency.maxMajor) return null;
 
   final int fractionValue;
   if (currency.decimals == 0) {
+    if (fractionDigitsIn(normalised) > 0) return null;
     fractionValue = 0;
   } else {
     final String padded = fraction
@@ -132,17 +138,46 @@ int? parseAmountToMinor(String input, AppCurrency currency) {
   }
 
   final int minor = wholeValue * currency.minorFactor + fractionValue;
-  if (minor < 0 || minor > maxAmountMinor) return null;
+  if (minor < 0 || minor > AmountRules.maxMinorFor(currency)) return null;
   return minor;
 }
 
-/// The largest amount Dhimmah will accept, in minor units.
+/// How many digits follow the decimal point in [input], read by the same rule
+/// as [parseAmountToMinor]: more than one point means they are grouping marks,
+/// and there is no fraction.
+int fractionDigitsIn(String input) {
+  final String normalised = normaliseDigits(input).trim();
+  final List<String> parts = normalised.split(RegExp('[$_decimalCharacters]'));
+  if (parts.length != 2) return 0;
+  return RegExp('[0-9]').allMatches(parts[1]).length;
+}
+
+/// What the text in an amount field becomes when its currency is changed.
 ///
-/// The rule itself lives in the domain ([AmountRules]) so the service can enforce
-/// the same one; this alias exists because the input helpers read better with it.
-const int maxAmountMinor = AmountRules.maxMinor;
+/// The figure on screen stays the figure: `10.5` in dollars is `10.5` in
+/// dinars. Only text with more decimals than [to] keeps is rewritten, and only
+/// when nothing is lost — `10.000` becomes `10.00`, which would otherwise read
+/// as ten thousand. Null when the figure has a fraction [to] cannot hold.
+String? amountTextForCurrency(
+  String input, {
+  required AppCurrency from,
+  required AppCurrency to,
+}) {
+  if (fractionDigitsIn(input) <= to.decimals) return input;
+  final int? minor = parseAmountToMinor(input, from);
+  if (minor == null) return input;
+  final int? rescaled = rescaleMinor(
+    minor,
+    fromDecimals: from.decimals,
+    toDecimals: to.decimals,
+  );
+  return rescaled == null ? null : formatMinorForInput(rescaled, to);
+}
 
 /// Renders minor units as an editable string, without a currency symbol.
+///
+/// Integer arithmetic only, so it is exact at any size. The CSV export uses it
+/// for the same reason.
 String formatMinorForInput(int minorUnits, AppCurrency currency) {
   final int whole = minorUnits ~/ currency.minorFactor;
   final int fraction = minorUnits % currency.minorFactor;
@@ -152,4 +187,8 @@ String formatMinorForInput(int minorUnits, AppCurrency currency) {
 }
 
 /// Whether an amount is usable as a record's value.
-bool isAmountWithinRange(int minorUnits) => AmountRules.isValid(minorUnits);
+///
+/// The rule itself lives in the domain ([AmountRules]) so the service can enforce
+/// the same one; this alias exists because the input helpers read better with it.
+bool isAmountWithinRange(int minorUnits, AppCurrency currency) =>
+    AmountRules.isValid(minorUnits, currency);

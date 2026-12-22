@@ -4,15 +4,23 @@
 /// currencies together. Balances are reported per currency until a real
 /// conversion layer exists.
 enum AppCurrency {
-  inr(code: 'INR', symbol: '₹'),
-  usd(code: 'USD', symbol: r'$'),
-  sar(code: 'SAR', symbol: '﷼'),
-  aed(code: 'AED', symbol: 'د.إ'),
-  yer(code: 'YER', symbol: '﷼'),
-  eur(code: 'EUR', symbol: '€'),
-  gbp(code: 'GBP', symbol: '£');
+  inr(code: 'INR', symbol: '₹', decimals: 2),
+  usd(code: 'USD', symbol: r'$', decimals: 2),
+  sar(code: 'SAR', symbol: '﷼', decimals: 2),
+  aed(code: 'AED', symbol: 'د.إ', decimals: 2),
+  yer(code: 'YER', symbol: '﷼', decimals: 2),
+  eur(code: 'EUR', symbol: '€', decimals: 2),
+  gbp(code: 'GBP', symbol: '£', decimals: 2);
 
-  const AppCurrency({required this.code, required this.symbol});
+  const AppCurrency({
+    required this.code,
+    required this.symbol,
+    required this.decimals,
+  });
+
+  /// The ceiling every currency has unless it says otherwise: one billion
+  /// major units. It is the ceiling every currency shipped up to 1.4.0 had.
+  static const int defaultMaxMajor = 1000000000;
 
   /// ISO 4217 alphabetic code.
   final String code;
@@ -22,13 +30,32 @@ enum AppCurrency {
 
   /// ISO 4217 exponent: fractional digits in the minor unit.
   ///
-  /// Every currency Dhimmah ships with uses two decimals, so the exponent is
-  /// fixed here. This is the single place to change if a zero-decimal currency
-  /// (JPY, KRW) is ever added.
-  int get decimals => 2;
+  /// **Never change this for a currency that has shipped.** Every amount is
+  /// stored as an integer count of minor units, so moving a currency from two
+  /// decimals to three would make every stored amount in it worth a tenth of
+  /// what the user typed. `currency_catalog_test.dart` pins the shipped values.
+  final int decimals;
 
-  /// The multiplier between a major unit and its stored minor unit.
-  int get minorFactor => 100;
+  /// The largest single amount, in major units, before the minor factor.
+  ///
+  /// Currencies with very large everyday figures may carry a higher ceiling so
+  /// an ordinary amount is not refused. Raising it never touches stored data;
+  /// lowering it would make existing records fail validation, so it only goes
+  /// up.
+  int get maxMajor => defaultMaxMajor;
+
+  /// The multiplier between a major unit and its stored minor unit:
+  /// 10^[decimals].
+  int get minorFactor => minorFactorFor(decimals);
+
+  /// 10^[decimals], computed with integers.
+  static int minorFactorFor(int decimals) {
+    int factor = 1;
+    for (int i = 0; i < decimals; i++) {
+      factor *= 10;
+    }
+    return factor;
+  }
 
   static AppCurrency? tryParse(String? code) {
     if (code == null) return null;
@@ -46,8 +73,19 @@ enum AppCurrency {
 
   /// Currencies whose symbol is shared with another currency. The UI shows the
   /// ISO code for these so an amount is never ambiguous.
-  bool get hasAmbiguousSymbol =>
-      this == AppCurrency.sar || this == AppCurrency.yer;
+  ///
+  /// Computed from the catalogue rather than listed by hand, so a currency added
+  /// later with a symbol already in use is caught without anyone remembering.
+  bool get hasAmbiguousSymbol => _ambiguousSymbols.contains(symbol);
+
+  static final Set<String> _ambiguousSymbols = () {
+    final Set<String> seen = <String>{};
+    final Set<String> shared = <String>{};
+    for (final AppCurrency currency in AppCurrency.values) {
+      if (!seen.add(currency.symbol)) shared.add(currency.symbol);
+    }
+    return shared;
+  }();
 
   /// The code and the symbol together — `INR · ₹` — as the currency settings
   /// state it. One place, so the settings row and its picker cannot disagree.

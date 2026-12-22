@@ -1116,7 +1116,16 @@
   "updateReadyBody": "أُكمل التنزيل. سيتولّى Google Play التثبيت ويعيد تشغيل ذِمّة.",
   "updateReadyTitle": "التحديث جاهز للتثبيت",
   "updateRestartAndInstall": "إعادة التشغيل والتحديث",
+  "validationAmountDecimals": "{count, plural, =0{هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.} two{هذه العملة تقبل خانتين عشريتين على الأكثر.} other{هذه العملة تقبل {count} خانات عشرية على الأكثر.}}",
+  "@validationAmountDecimals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "validationAmountTooLarge": "المبلغ كبير جدًا.",
+  "validationCurrencyChangeBlocked": "لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.",
   "validationDayOfMonth": "اختر يومًا بين 1 و 31.",
   "validationDueBeforeIssue": "تاريخ الاستحقاق قبل تاريخ الدين.",
   "validationEndBeforeStart": "تاريخ الانتهاء قبل تاريخ البداية.",

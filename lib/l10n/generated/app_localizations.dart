@@ -3835,11 +3835,23 @@ abstract class AppLocalizations {
   /// **'إعادة التشغيل والتحديث'**
   String get updateRestartAndInstall;
 
+  /// No description provided for @validationAmountDecimals.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.} two{هذه العملة تقبل خانتين عشريتين على الأكثر.} other{هذه العملة تقبل {count} خانات عشرية على الأكثر.}}'**
+  String validationAmountDecimals(int count);
+
   /// No description provided for @validationAmountTooLarge.
   ///
   /// In ar, this message translates to:
   /// **'المبلغ كبير جدًا.'**
   String get validationAmountTooLarge;
+
+  /// No description provided for @validationCurrencyChangeBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.'**
+  String get validationCurrencyChangeBlocked;
 
   /// No description provided for @validationDayOfMonth.
   ///
