@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dhimmah/app/backup_providers.dart';
 import 'package:dhimmah/app/router.dart';
+import 'package:dhimmah/core/money/currency.dart';
 import 'package:dhimmah/core/notifications/notification_service.dart';
 import 'package:dhimmah/core/widgets/async_value_view.dart';
 import 'package:dhimmah/core/widgets/settings_tile.dart';
@@ -12,6 +13,7 @@ import 'package:dhimmah/data/services/backup_service.dart';
 import 'package:dhimmah/domain/entities/app_settings.dart';
 import 'package:dhimmah/domain/entities/drafts.dart';
 import 'package:dhimmah/domain/entities/person.dart';
+import 'package:dhimmah/domain/enums/recurrence.dart';
 import 'package:dhimmah/features/settings/backup_screen.dart';
 import 'package:dhimmah/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -814,6 +816,37 @@ void main() {
     // And the ledger went back: the person added after the snapshot is gone.
     final int people = (await db.peopleDao.getAll()).length;
     expect(people, 1, reason: 'the snapshot held one person');
+  });
+
+  testWidgets('the restore preview counts the income in the copy', (
+    WidgetTester tester,
+  ) async {
+    await seedLedgerData();
+    await buildService(db).createIncome(
+      IncomeDraft(
+        name: 'راتب',
+        amountMinor: 500000,
+        currency: AppCurrency.inr,
+        frequency: RecurrenceFrequency.monthly,
+        startAt: DateTime(2026),
+        dayOfMonth: 1,
+      ),
+    );
+    await seedBackups(tester, 1);
+    await openBackupScreen(tester);
+    await tapRow(tester, l10n.backupPreviousAction);
+    await settleUntil(
+      tester,
+      () => find.byTooltip(l10n.backupRestoreAction).evaluate().isNotEmpty,
+      'the history rows to offer restore',
+    );
+    await tester.tap(find.byTooltip(l10n.backupRestoreAction).first);
+    await settleUntil(
+      tester,
+      () => find.text(l10n.backupModeReplace).evaluate().isNotEmpty,
+      'the restore preview to appear',
+    );
+    expect(find.text(l10n.backupRestoreContents(0, 1, 0)), findsOneWidget);
   });
 
   testWidgets('a file that is not a backup is refused, and the ledger is untouched', (

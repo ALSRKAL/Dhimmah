@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,6 +14,7 @@ import '../theme/app_spacing.dart';
 import '../utils/money_input.dart';
 import 'currency_picker_sheet.dart';
 import 'directional_field.dart';
+import 'keyboard_insets.dart';
 
 /// A labelled text field with consistent spacing and error presentation.
 class AppTextField extends StatelessWidget {
@@ -194,7 +197,10 @@ class _AmountFieldState extends State<AmountField> {
   /// field is to tap elsewhere. Android's has one, which is why the bar is not
   /// drawn there: it would be a second way to do what the keyboard already
   /// offers.
+  static const double _doneBarHeight = 44;
+
   final OverlayPortalController _doneBar = OverlayPortalController();
+  KeyboardInsetsState? _insets;
 
   String? _error;
 
@@ -251,10 +257,22 @@ class _AmountFieldState extends State<AmountField> {
     final bool ios = Theme.of(context).platform == TargetPlatform.iOS;
     if (ios && _focus.hasFocus) {
       if (!_doneBar.isShowing) _doneBar.show();
-    } else if (_doneBar.isShowing) {
-      _doneBar.hide();
+      _insets?.raise(this, _doneBarHeight);
+    } else {
+      _hideDoneBar();
     }
     setState(() {});
+  }
+
+  void _hideDoneBar() {
+    if (_doneBar.isShowing) _doneBar.hide();
+    _insets?.lower(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _insets = KeyboardInsets.maybeOf(context);
   }
 
   /// [cannotHold]: the text came from a currency with more decimals and has a
@@ -296,7 +314,7 @@ class _AmountFieldState extends State<AmountField> {
     if (_ownsController) _controller.dispose();
     _focus.removeListener(_handleFocusChange);
     if (_ownsFocus) _focus.dispose();
-    if (_doneBar.isShowing) _doneBar.hide();
+    _hideDoneBar();
     super.dispose();
   }
 
@@ -342,6 +360,7 @@ class _AmountFieldState extends State<AmountField> {
                 RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9.,\u066B\u066C\s]'),
               ),
               LengthLimitingTextInputFormatter(20),
+              if (_commaIsPoint(context)) const DecimalCommaFormatter(),
             ],
             decoration: InputDecoration(
               hintText: '0',
@@ -405,6 +424,21 @@ class _AmountFieldState extends State<AmountField> {
     );
   }
 
+  /// Whether the keyboard's comma key is its decimal point.
+  ///
+  /// An iPhone's keypad has a single separator key, the region's decimal
+  /// point, so a comma typed there is never a thousands mark. Elsewhere the
+  /// phone's region says.
+  bool _commaIsPoint(BuildContext context) {
+    final bool iPhone = Theme.of(context).platform == TargetPlatform.iOS &&
+        MediaQuery.sizeOf(context).shortestSide < 600;
+    return iPhone ||
+        View.of(context).platformDispatcher.locales.take(1).any(
+              (Locale locale) =>
+                  writesDecimalComma(locale.languageCode, locale.countryCode),
+            );
+  }
+
   /// The bar that sits above iOS's decimal keypad.
   ///
   /// iOS draws a number pad with no return key, so a field whose only input is
@@ -417,11 +451,17 @@ class _AmountFieldState extends State<AmountField> {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: MediaQuery.viewInsetsOf(context).bottom,
+      // The bar is itself counted in the keyboard's height, so what is under it
+      // makes room for it too.
+      bottom: math.max(
+        0,
+        MediaQuery.viewInsetsOf(context).bottom -
+            (_insets == null ? 0 : _doneBarHeight),
+      ),
       child: Material(
         color: palette.surface,
         child: Container(
-          height: 44,
+          height: _doneBarHeight,
           padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.border)),
@@ -430,7 +470,7 @@ class _AmountFieldState extends State<AmountField> {
           child: TextButton(
             onPressed: () {
               _focus.unfocus();
-              if (_doneBar.isShowing) _doneBar.hide();
+              _hideDoneBar();
             },
             child: Text(AppLocalizations.of(context).actionDone),
           ),

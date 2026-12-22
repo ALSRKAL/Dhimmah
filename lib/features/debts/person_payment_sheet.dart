@@ -498,6 +498,7 @@ class _PersonPaymentSheetState extends ConsumerState<PersonPaymentSheet> {
       Navigator.of(context).pop(true);
       AppFeedback.undoable(
         context,
+        icon: AppIcons.checkCircle,
         message: <String>[
           localizations.personPaymentRecordedToast(written.length),
           if (settled > 0) localizations.personPaymentSettledToast(settled),
@@ -1175,10 +1176,12 @@ class _ImpactCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  localizations.personPaymentSettlingCount(settling),
+                  settling == 0 && changing > 0
+                      ? localizations.personPaymentOnlyReduces(changing)
+                      : localizations.personPaymentSettlingCount(settling),
                   style: theme.textTheme.bodySmall?.copyWith(color: accent),
                 ),
-                if (changing > 0)
+                if (settling > 0 && changing > 0)
                   Text(
                     localizations.personPaymentLeftoverCount(changing),
                     style: theme.textTheme.bodySmall?.copyWith(color: accent),

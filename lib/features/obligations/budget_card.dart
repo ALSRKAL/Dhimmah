@@ -223,10 +223,12 @@ class _FilledCard extends StatelessWidget {
           const AppDivider(),
           const SizedBox(height: AppSpacing.sm),
           DetailRow(
+            isAmount: true,
             label: localizations.budgetTotalIncome,
             value: formatting.amount(Money(budget.incomeMinor, budget.currency)),
           ),
           DetailRow(
+            isAmount: true,
             label: localizations.budgetTotalObligations,
             value: formatting.amount(
               Money(budget.obligationsMinor, budget.currency),
@@ -242,6 +244,7 @@ class _FilledCard extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 DetailRow(
+                  isAmount: true,
                   label: localizations.budgetPaidLabel,
                   value: formatting.amount(
                     Money(budget.paidObligationsMinor, budget.currency),
@@ -249,6 +252,7 @@ class _FilledCard extends StatelessWidget {
                   valueColor: palette.settled,
                 ),
                 DetailRow(
+                  isAmount: true,
                   label: localizations.budgetUnpaidLabel,
                   value: formatting.amount(
                     Money(budget.unpaidObligationsMinor, budget.currency),
@@ -256,6 +260,7 @@ class _FilledCard extends StatelessWidget {
                 ),
                 if (budget.overdueObligationsMinor > 0)
                   DetailRow(
+                    isAmount: true,
                     label: localizations.budgetOverdueLabel,
                     value: formatting.amount(
                       Money(budget.overdueObligationsMinor, budget.currency),
@@ -284,9 +289,8 @@ class _FilledCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? AppIcons.chevronLeft
-                    : AppIcons.chevronRight,
+                // Mirrors by itself in Arabic, like every other chevron.
+                AppIcons.chevronRight,
                 size: 16,
                 color: palette.textTertiary,
               ),

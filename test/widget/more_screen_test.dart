@@ -86,7 +86,7 @@ void main() {
       localizations: l10n,
     );
 
-    expect(find.text(l10n.reportMonthMovement), findsOneWidget);
+    expect(find.text(l10n.reportDebtMovement), findsOneWidget);
     expect(
       find.text(formatting.amount(Money(report.receivedMinor, currency))),
       findsOneWidget,
@@ -102,7 +102,7 @@ void main() {
   ) async {
     await openMore(tester);
 
-    await tester.tap(find.text('حركة الشهر'));
+    await tester.tap(find.text('حركة ديون الشهر'));
     await settle(tester);
 
     expect(find.byType(ReportsScreen), findsOneWidget);

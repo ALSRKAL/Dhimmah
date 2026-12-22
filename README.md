@@ -894,6 +894,26 @@ Found on the phone, in the statement, and in first use:
     bracket in them were handed to the renderer behind a direction mark the font
     does not have, and it drew a box in its place. They are put in order before
     they reach it.
+67. **«12,5» saved as 125.** In Algeria, Morocco, Tunisia and Libya, as in most
+    of Europe, the decimal point is a comma, and it is the only separator key an
+    iPhone's keypad has there. It was read as a thousands mark, with nothing
+    said. A comma that cannot be one is now the point, and one typed where the
+    keyboard's comma is the point is written as a point on screen.
+68. **The undo offer never left.** Flutter now keeps a message that has an action
+    until it is swiped away, so «تم تسجيل دفعة · تراجع» stayed over the button at
+    the bottom of every screen after it. It goes after its six seconds again.
+69. **"owes أحمد".** In an English statement an Arabic name turned its sentence
+    round, and what was left said the opposite of what was meant. A name inside
+    a sentence no longer decides which way the sentence runs.
+70. **An amount cut at large text sizes.** The main balance read «10,0…», a
+    budget figure broke in its middle, and the chart's «12.5 ألف» lost its
+    second word. Figures get smaller instead; none is cut.
+71. **On an iPhone:** the «تم» bar over the keypad covered the Save button, the
+    keyboard's height could dip below zero as it closed, which broke the page's
+    layout, and the PIN sheet's last line was below its edge.
+72. **Amounts in the middle of recent activity.** Each amount was given half its
+    row and stood at the start of it, so none lined up, and the description
+    beside it was cut with room to spare. It ends at the row's edge.
 
 ### On a device
 

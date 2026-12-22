@@ -683,6 +683,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personPaymentQuickQuarter => '25%';
 
   @override
+  String personPaymentOnlyReduces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سينقص $count دينًا ولن يُسدَّد أيٌّ منها بالكامل',
+      few: 'ستنقص $count ديون ولن يُسدَّد أيٌّ منها بالكامل',
+      two: 'سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل',
+      one: 'سينقص الدين ولن يُسدَّد بالكامل',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String personPaymentRecordedToast(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2748,6 +2761,41 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backupRestoreContents(int obligations, int incomes, int reminders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      obligations,
+      locale: localeName,
+      other: '$obligations التزام',
+      many: '$obligations التزامًا',
+      few: '$obligations التزامات',
+      two: 'التزامان',
+      one: 'التزام واحد',
+      zero: '$obligations التزامات',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      incomes,
+      locale: localeName,
+      other: '$incomes مصدر دخل',
+      many: '$incomes مصدر دخل',
+      few: '$incomes مصادر دخل',
+      two: 'مصدرا دخل',
+      one: 'مصدر دخل واحد',
+      zero: '$incomes مصادر دخل',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      reminders,
+      locale: localeName,
+      other: '$reminders تذكير',
+      many: '$reminders تذكيرًا',
+      few: '$reminders تذكيرات',
+      two: 'تذكيران',
+      one: 'تذكير واحد',
+      zero: '$reminders تذكيرات',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
   String backupRestoreMore(int obligations, int reminders, int links) {
     String _temp0 = intl.Intl.pluralLogic(
       obligations,
@@ -3420,6 +3468,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get reportDebtMovement => 'حركة ديون الشهر';
 
   @override
   String get reportMonthMovement => 'حركة الشهر';

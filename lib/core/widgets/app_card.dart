@@ -106,12 +106,17 @@ class DetailRow extends StatelessWidget {
     this.secondary,
     this.footnote,
     this.footnoteColor,
+    this.isAmount = false,
     super.key,
   });
 
   final String label;
   final String value;
   final Color? valueColor;
+
+  /// Whether [value] is a figure. A figure is drawn smaller when it has to be,
+  /// never over two lines: «200,0» above «00.50» is not a number.
+  final bool isAmount;
   final IconData? icon;
 
   /// A quieter second line under the value — "in 2 days" under a date. Two
@@ -159,11 +164,23 @@ class DetailRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: theme.textTheme.titleSmall?.copyWith(color: valueColor),
-                ),
+                if (isAmount)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      value,
+                      softWrap: false,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(color: valueColor),
+                    ),
+                  )
+                else
+                  Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style:
+                        theme.textTheme.titleSmall?.copyWith(color: valueColor),
+                  ),
                 if (secondary != null && secondary!.isNotEmpty)
                   Text(
                     secondary!,

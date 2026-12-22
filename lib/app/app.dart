@@ -10,6 +10,7 @@ import '../core/notifications/notification_composer.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/dates.dart';
+import '../core/widgets/keyboard_insets.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/enums/preference_enums.dart';
 import '../l10n/enum_labels.dart';
@@ -327,7 +328,9 @@ class _DhimmahAppState extends ConsumerState<DhimmahApp>
         // `context.formatting` always agrees with the visible locale.
         return AppFormattingScope(
           formatting: formatting,
-          child: LockGate(child: child ?? const SizedBox.shrink()),
+          child: KeyboardInsets(
+            child: LockGate(child: child ?? const SizedBox.shrink()),
+          ),
         );
       },
     );

@@ -15,6 +15,18 @@ import 'statement_models.dart';
 
 part 'receipt_document.dart';
 
+/// One word of a line, and whether it is part of a name set into a sentence.
+typedef _SetWord = ({String text, bool inName});
+
+const String _nameStart = '\u2068';
+const String _nameEnd = '\u2069';
+
+/// [name], to be put inside a sentence of the document's own.
+///
+/// The two marks are never drawn; they say where the name starts and ends, so
+/// that its letters do not decide which way the sentence around it runs.
+String nameInside(String name) => '$_nameStart$name$_nameEnd';
+
 /// The Dhimmah document palette.
 ///
 /// A printed statement is read on paper and in other people's viewers, so these
@@ -358,17 +370,21 @@ abstract class _Sheet {
     final double gap = _advance(' ', style);
     final List<pw.Widget> lines = <pw.Widget>[];
     for (final String paragraph in logical.split('\n')) {
-      final List<String> words = <String>[
-        for (final String word in paragraph.split(' '))
-          if (word.isNotEmpty) pdfText(word),
-      ];
+      final List<_SetWord> words = _wordsOf(paragraph);
       if (words.isEmpty) {
         // A blank line between two paragraphs keeps its height.
         lines.add(pw.Text(' ', style: style));
         continue;
       }
-      final bool rightToLeft = readsRightToLeft(words, fallback: _isRtl);
-      pw.Widget lineOf(List<String> line) => _line(
+      // A sentence of the document's own with a name set into it ([nameInside])
+      // runs the way the document does, whatever letters the name is in.
+      final bool rightToLeft = words.any((_SetWord word) => word.inName)
+          ? _isRtl
+          : readsRightToLeft(
+              <String>[for (final _SetWord word in words) word.text],
+              fallback: _isRtl,
+            );
+      pw.Widget lineOf(List<_SetWord> line) => _line(
         line,
         style: style,
         gap: gap,
@@ -376,19 +392,23 @@ abstract class _Sheet {
         rightToLeft: rightToLeft,
       );
 
-      List<String> line = <String>[];
+      List<_SetWord> line = <_SetWord>[];
       double width = 0;
       bool fits(String word) =>
           maxWidth == null || _advance(drawnWord(word), style) <= maxWidth;
-      for (final String word in <String>[
-        for (final String word in words)
-          if (fits(word)) word else ...brokenWord(word, fits),
+      for (final _SetWord word in <_SetWord>[
+        for (final _SetWord word in words)
+          if (fits(word.text))
+            word
+          else
+            for (final String piece in brokenWord(word.text, fits))
+              (text: piece, inName: word.inName),
       ]) {
-        final double advance = _advance(drawnWord(word), style);
+        final double advance = _advance(drawnWord(word.text), style);
         if (maxWidth != null) {
           if (line.isNotEmpty && width + gap + advance > maxWidth) {
             lines.add(lineOf(line));
-            line = <String>[];
+            line = <_SetWord>[];
             width = 0;
           }
         }
@@ -413,19 +433,68 @@ abstract class _Sheet {
     );
   }
 
+  /// The words of [paragraph], shaped, each knowing whether it belongs to a
+  /// name marked by [nameInside].
+  List<_SetWord> _wordsOf(String paragraph) {
+    final List<_SetWord> words = <_SetWord>[];
+    bool inName = false;
+    for (final String word in paragraph.split(' ')) {
+      if (word.contains(_nameStart)) inName = true;
+      final String text = pdfText(word);
+      if (text.isNotEmpty) words.add((text: text, inName: inName));
+      if (word.contains(_nameEnd)) inName = false;
+    }
+    return words;
+  }
+
+  /// The words of one line in drawing order.
+  ///
+  /// A name goes in as one piece that takes the line's direction, and its own
+  /// words are ordered among themselves: this is what a bidirectional isolate
+  /// does. Without it the first word decided for the sentence, so an English
+  /// statement for «أحمد» said "owes أحمد", that he is the one owed.
+  List<String> _drawingOrder(
+    List<_SetWord> words, {
+    required bool rightToLeft,
+  }) {
+    final Map<String, List<String>> names = <String, List<String>>{};
+    final List<String> outer = <String>[];
+    for (int i = 0; i < words.length; i++) {
+      if (!words[i].inName) {
+        outer.add(words[i].text);
+        continue;
+      }
+      if (i == 0 || !words[i - 1].inName) {
+        // A letter of the line's direction, and a private-use one that no
+        // text the page draws can hold.
+        final String piece = '${rightToLeft ? 'ا' : 'x'}\uE000${names.length}';
+        names[piece] = <String>[];
+        outer.add(piece);
+      }
+      names[outer.last]!.add(words[i].text);
+    }
+    return <String>[
+      for (final String word in visualWordOrder(
+        outer,
+        fallbackRightToLeft: rightToLeft,
+        rightToLeft: rightToLeft,
+      ))
+        if (names[word] case final List<String> name)
+          ...visualWordOrder(name, fallbackRightToLeft: rightToLeft)
+        else
+          word,
+    ];
+  }
+
   /// One line of [words], in reading order, drawn a space apart.
   pw.Widget _line(
-    List<String> words, {
+    List<_SetWord> words, {
     required pw.TextStyle style,
     required double gap,
     required bool alignRight,
     required bool rightToLeft,
   }) {
-    final List<String> drawn = visualWordOrder(
-      words,
-      fallbackRightToLeft: rightToLeft,
-      rightToLeft: rightToLeft,
-    );
+    final List<String> drawn = _drawingOrder(words, rightToLeft: rightToLeft);
     return pw.Row(
       mainAxisSize: pw.MainAxisSize.min,
       mainAxisAlignment: alignRight
@@ -965,7 +1034,7 @@ class StatementDocument extends _Sheet {
             // side the headline has already said whose balance it is.
             if (data.isMixed && data.entries.isNotEmpty) ...<pw.Widget>[
               _text(
-                localizations.reportSideLegend(_name),
+                localizations.reportSideLegend(nameInside(_name)),
                 style: const pw.TextStyle(
                   fontSize: 8.5,
                   color: DocumentColors.secondary,
@@ -1186,11 +1255,11 @@ class StatementDocument extends _Sheet {
       return (
         data.isMixed
             ? (owedByPerson
-                  ? localizations.reportNetOwedByName(_name)
-                  : localizations.reportNetOwedToName(_name))
+                  ? localizations.reportNetOwedByName(nameInside(_name))
+                  : localizations.reportNetOwedToName(nameInside(_name)))
             : (owedByPerson
-                  ? localizations.reportOwedByName(_name)
-                  : localizations.reportOwedToName(_name)),
+                  ? localizations.reportOwedByName(nameInside(_name))
+                  : localizations.reportOwedToName(nameInside(_name))),
         Money(closing.abs(), data.currency),
       );
     }
@@ -1200,8 +1269,8 @@ class StatementDocument extends _Sheet {
       if (net == 0) return (localizations.reportNothingOutstanding, nothing);
       return (
         net > 0
-            ? localizations.reportNetOwedByName(_name)
-            : localizations.reportNetOwedToName(_name),
+            ? localizations.reportNetOwedByName(nameInside(_name))
+            : localizations.reportNetOwedToName(nameInside(_name)),
         Money(net.abs(), data.currency),
       );
     }
@@ -1217,8 +1286,8 @@ class StatementDocument extends _Sheet {
     return (
       // The user owes: the money is the person's. Otherwise the person owes it.
       side.isIOwe
-          ? localizations.reportOwedToName(_name)
-          : localizations.reportOwedByName(_name),
+          ? localizations.reportOwedToName(nameInside(_name))
+          : localizations.reportOwedByName(nameInside(_name)),
       data.remaining,
     );
   }
@@ -1298,12 +1367,12 @@ class StatementDocument extends _Sheet {
     if (data.isMixed) {
       return <pw.Widget>[
         _factCell(
-          label: localizations.reportSideByName(_name),
+          label: localizations.reportSideByName(nameInside(_name)),
           value: _money(data.owedToMe),
         ),
         pw.SizedBox(width: 10),
         _factCell(
-          label: localizations.reportSideToName(_name),
+          label: localizations.reportSideToName(nameInside(_name)),
           value: _money(data.iOwe),
         ),
       ];

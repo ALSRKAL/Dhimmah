@@ -45,41 +45,46 @@ class AppShell extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: palette.border)),
         ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (int index) => shell.goBranch(
-            index,
-            // Tapping the active tab returns it to its first screen, which is
-            // the behaviour people expect from a bottom bar.
-            initialLocation: index == shell.currentIndex,
+        // Five names share the width, and the bar's height is fixed: past this
+        // size «Obligations» broke in the middle of the word.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.1,
+          child: NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (int index) => shell.goBranch(
+              index,
+              // Tapping the active tab returns it to its first screen, which is
+              // the behaviour people expect from a bottom bar.
+              initialLocation: index == shell.currentIndex,
+            ),
+            destinations: <NavigationDestination>[
+              NavigationDestination(
+                icon: const Icon(AppIcons.home),
+                selectedIcon: const Icon(AppIcons.homeFilled),
+                label: localizations.navHome,
+              ),
+              NavigationDestination(
+                icon: const Icon(AppIcons.receiptLong),
+                selectedIcon: const Icon(AppIcons.receiptLongFilled),
+                label: localizations.navLedger,
+              ),
+              NavigationDestination(
+                icon: const Icon(AppIcons.people),
+                selectedIcon: const Icon(AppIcons.peopleFilled),
+                label: localizations.navPeople,
+              ),
+              NavigationDestination(
+                icon: const Icon(AppIcons.eventRepeat),
+                selectedIcon: const Icon(AppIcons.eventRepeatFilled),
+                label: localizations.navObligationsShort,
+              ),
+              NavigationDestination(
+                icon: const Icon(AppIcons.moreHoriz),
+                selectedIcon: const Icon(AppIcons.moreHorizFilled),
+                label: localizations.navMore,
+              ),
+            ],
           ),
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(AppIcons.home),
-              selectedIcon: const Icon(AppIcons.homeFilled),
-              label: localizations.navHome,
-            ),
-            NavigationDestination(
-              icon: const Icon(AppIcons.receiptLong),
-              selectedIcon: const Icon(AppIcons.receiptLongFilled),
-              label: localizations.navLedger,
-            ),
-            NavigationDestination(
-              icon: const Icon(AppIcons.people),
-              selectedIcon: const Icon(AppIcons.peopleFilled),
-              label: localizations.navPeople,
-            ),
-            NavigationDestination(
-              icon: const Icon(AppIcons.eventRepeat),
-              selectedIcon: const Icon(AppIcons.eventRepeatFilled),
-              label: localizations.navObligationsShort,
-            ),
-            NavigationDestination(
-              icon: const Icon(AppIcons.moreHoriz),
-              selectedIcon: const Icon(AppIcons.moreHorizFilled),
-              label: localizations.navMore,
-            ),
-          ],
         ),
       ),
     );

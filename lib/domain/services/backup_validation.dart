@@ -93,6 +93,7 @@ class BackupPreview {
   int get debts => counts['debts'] ?? 0;
   int get payments => counts['payments'] ?? 0;
   int get obligations => counts['obligations'] ?? 0;
+  int get incomes => counts['incomes'] ?? 0;
   int get reminders => counts['reminders'] ?? 0;
   int get links => counts['debtPeople'] ?? 0;
   int get totalRecords =>

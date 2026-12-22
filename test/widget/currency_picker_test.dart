@@ -296,4 +296,31 @@ void main() {
       AppCurrency.qar,
     );
   });
+
+  testWidgets('a keyboard that dips below nothing as it leaves is harmless', (
+    WidgetTester tester,
+  ) async {
+    // What an iPhone did while the list was closing: see
+    // `KeyboardInsets`.
+    final AppDatabase db = AppDatabase.memory();
+    addTearDown(db.close);
+    addTearDown(tester.view.reset);
+    await pumpDhimmah(tester, db: db, onboardingCompleted: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ابدأ الآن'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كل العملات'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'كويت');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+    await tester.tap(find.text('دينار كويتي'));
+    for (final double height in <double>[200, 40, -1, -3, -0.5, 0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.takeException(), isNull, reason: 'at $height');
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('دينار كويتي'), findsOneWidget);
+  });
 }

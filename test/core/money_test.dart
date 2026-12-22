@@ -45,6 +45,43 @@ void main() {
       expect(parse('1 234'), 123400);
     });
 
+    test('reads a decimal comma as the point, not as a thousands mark', () {
+      for (final (String typed, int minor) in <(String, int)>[
+        ('12,5', 1250),
+        ('12,50', 1250),
+        ('٣,٥', 350),
+        ('0,500', 50),
+        (',5', 50),
+        ('1.234,56', 123456),
+        ('1.234.567,8', 123456780),
+        // Three digits after a comma, or several commas, still group.
+        ('1,500', 150000),
+        ('1,50,000', 15000000),
+        ('1,234.5', 123450),
+        ('12.5,0', 1250),
+      ]) {
+        expect(parseAmountToMinor(typed, AppCurrency.inr), minor, reason: typed);
+      }
+      expect(fractionDigitsIn('12,5'), 1);
+      expect(fractionDigitsIn('1,500'), 0);
+      expect(parseAmountToMinor('12,5', AppCurrency.jpy), isNull);
+    });
+
+    test('knows where the point is written as a comma', () {
+      for (final (String, String?) at in <(String, String?)>[
+        ('ar', 'DZ'), ('ar', 'MA'), ('fr', 'MA'), ('ar', 'TN'), ('ar', 'LY'),
+        ('en', 'LY'), ('fr', 'FR'), ('tr', 'TR'), ('tr', null), ('de', 'DE'),
+      ]) {
+        expect(writesDecimalComma(at.$1, at.$2), isTrue, reason: '$at');
+      }
+      for (final (String, String?) at in <(String, String?)>[
+        ('ar', 'YE'), ('ar', 'SA'), ('ar', 'EG'), ('ar', 'AE'), ('ar', null),
+        ('en', 'IN'), ('en', 'US'), ('en', null), ('xx', 'ZZ'),
+      ]) {
+        expect(writesDecimalComma(at.$1, at.$2), isFalse, reason: '$at');
+      }
+    });
+
     test('truncates precision beyond the currency exponent', () {
       expect(parse('10.999'), 1099);
       expect(parse('10.1234'), 1012);

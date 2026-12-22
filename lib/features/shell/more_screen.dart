@@ -67,7 +67,7 @@ class MoreScreen extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        localizations.reportMonthMovement,
+                        localizations.reportDebtMovement,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),

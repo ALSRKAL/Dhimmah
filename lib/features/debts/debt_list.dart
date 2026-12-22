@@ -450,6 +450,7 @@ class _DebtListBodyState extends ConsumerState<DebtListBody> {
     if (!context.mounted) return true;
     AppFeedback.undoable(
       context,
+      icon: wasArchived ? AppIcons.unarchive : AppIcons.archive,
       message:
           wasArchived ? localizations.debtRestored : localizations.debtArchived,
       onUndo: () async {

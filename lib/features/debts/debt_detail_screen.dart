@@ -543,7 +543,7 @@ class _FactsCard extends ConsumerWidget {
                 : formatting.date(due),
             secondary: due == null
                 ? null
-                : formatting.relativeDue(due, DateTime.now()),
+                : formatting.dates.attentionLabel(due, DateTime.now()),
           ),
           if (leads.isNotEmpty)
             DetailRow(

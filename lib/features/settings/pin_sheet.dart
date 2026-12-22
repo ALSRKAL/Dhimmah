@@ -14,7 +14,6 @@ import '../../l10n/generated/app_localizations.dart';
 Future<bool> verifyPin(BuildContext context, WidgetRef ref) async {
   final bool? ok = await showAppSheet<bool>(
     context,
-    isScrollControlled: false,
     child: const PinSheet(mode: PinSheetMode.verify),
   );
   return ok ?? false;
@@ -24,7 +23,6 @@ Future<bool> verifyPin(BuildContext context, WidgetRef ref) async {
 Future<bool> createPin(BuildContext context, WidgetRef ref) async {
   final bool? ok = await showAppSheet<bool>(
     context,
-    isScrollControlled: false,
     child: const PinSheet(mode: PinSheetMode.create),
   );
   return ok ?? false;
@@ -39,7 +37,6 @@ Future<bool> createPin(BuildContext context, WidgetRef ref) async {
 Future<bool> changePin(BuildContext context, WidgetRef ref) async {
   final bool? changed = await showAppSheet<bool>(
     context,
-    isScrollControlled: false,
     child: const PinSheet(mode: PinSheetMode.change),
   );
   if (changed != true || !context.mounted) return false;

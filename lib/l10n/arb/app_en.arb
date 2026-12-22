@@ -309,6 +309,14 @@
   "personPaymentPayAll": "Pay all",
   "personPaymentQuickHalf": "50%",
   "personPaymentQuickQuarter": "25%",
+  "personPaymentOnlyReduces": "{count, plural, =1{The debt goes down, but is not settled in full} other{{count} debts go down, but none is settled in full}}",
+  "@personPaymentOnlyReduces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "personPaymentRecordedToast": "{count, plural, =1{Payment recorded} other{{count} payments recorded}}",
   "@personPaymentRecordedToast": {
     "placeholders": {
@@ -1371,6 +1379,20 @@
       }
     }
   },
+  "backupRestoreContents": "{obligations, plural, one{1 commitment} other{{obligations} commitments}} · {incomes, plural, one{1 income} other{{incomes} incomes}} · {reminders, plural, one{1 reminder} other{{reminders} reminders}}",
+  "@backupRestoreContents": {
+    "placeholders": {
+      "obligations": {
+        "type": "int"
+      },
+      "incomes": {
+        "type": "int"
+      },
+      "reminders": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreMore": "{obligations, plural, one{One obligation} other{{obligations} obligations}} · {reminders, plural, one{One reminder} other{{reminders} reminders}} · {links, plural, one{One link} other{{links} links}}",
   "@backupRestoreMore": {
     "placeholders": {
@@ -1767,6 +1789,7 @@
       }
     }
   },
+  "reportDebtMovement": "Debt payments this month",
   "reportMonthMovement": "This month's movement",
   "reportNetReceived": "You received {amount} more than you paid",
   "@reportNetReceived": {

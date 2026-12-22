@@ -457,7 +457,13 @@ class ActivityRowTile extends StatelessWidget {
             ),
             if (!stacked) ...<Widget>[
               const SizedBox(width: AppSpacing.md),
-              Flexible(
+              // As wide as the figure needs, so it ends at the row's edge and
+              // the description has the rest. As a flexible child it was given
+              // half the row, and stood in the middle of it.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,

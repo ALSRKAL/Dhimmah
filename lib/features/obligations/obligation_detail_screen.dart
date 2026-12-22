@@ -419,7 +419,8 @@ class _ObligationHeader extends StatelessWidget {
               label: localizations.obligationNextDue(
                 context.formatting.date(obligation.nextDueAt),
               ),
-              value: context.formatting.relativeDue(
+              // The date is in the label, so this says how soon.
+              value: context.formatting.dates.attentionLabel(
                 obligation.nextDueAt,
                 DateTime.now(),
               ),

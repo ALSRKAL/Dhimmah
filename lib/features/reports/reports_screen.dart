@@ -270,7 +270,7 @@ class _HighlightCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            localizations.reportMonthMovement,
+            localizations.reportDebtMovement,
             style: theme.textTheme.labelMedium?.copyWith(
               color: palette.textSecondary,
             ),
@@ -584,11 +584,19 @@ class _TrendChart extends StatelessWidget {
                         }
                         return Padding(
                           padding: const EdgeInsetsDirectional.only(end: 6),
-                          child: Text(
-                            _axisAmount(localizations, context.formatting, value),
-                            style: theme.textTheme.labelSmall,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
+                          // Shrunk to fit, never cut: «12.5 ألف» lost its
+                          // second word and read as twelve and a half.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _axisAmount(
+                                localizations,
+                                context.formatting,
+                                value,
+                              ),
+                              style: theme.textTheme.labelSmall,
+                              softWrap: false,
+                            ),
                           ),
                         );
                       },
@@ -726,12 +734,14 @@ class _PositionCard extends StatelessWidget {
       child: Column(
         children: <Widget>[
           DetailRow(
+            isAmount: true,
             icon: AppIcons.arrowUpward,
             label: localizations.dashboardIOwe,
             value: context.formatting.amount(Money(report.openIOweMinor, currency)),
             valueColor: palette.iOwe,
           ),
           DetailRow(
+            isAmount: true,
             icon: AppIcons.arrowDownward,
             label: localizations.dashboardOwedToMe,
             value:

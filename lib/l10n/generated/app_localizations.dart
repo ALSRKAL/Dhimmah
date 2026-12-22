@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'25%'**
   String get personPaymentQuickQuarter;
 
+  /// No description provided for @personPaymentOnlyReduces.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سينقص الدين ولن يُسدَّد بالكامل} =2{سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل} few{ستنقص {count} ديون ولن يُسدَّد أيٌّ منها بالكامل} other{سينقص {count} دينًا ولن يُسدَّد أيٌّ منها بالكامل}}'**
+  String personPaymentOnlyReduces(int count);
+
   /// No description provided for @personPaymentRecordedToast.
   ///
   /// In ar, this message translates to:
@@ -4681,6 +4687,12 @@ abstract class AppLocalizations {
   /// **'{people, plural, zero{{people} أشخاص} one{شخص واحد} two{شخصان} few{{people} أشخاص} many{{people} شخصًا} other{{people} شخص}} · {debts, plural, zero{{debts} ديون} one{دين واحد} two{دينان} few{{debts} ديون} many{{debts} دينًا} other{{debts} دين}} · {payments, plural, zero{{payments} دفعات} one{دفعة واحدة} two{دفعتان} few{{payments} دفعات} many{{payments} دفعة} other{{payments} دفعة}}'**
   String backupRestoreCounts(int people, int debts, int payments);
 
+  /// No description provided for @backupRestoreContents.
+  ///
+  /// In ar, this message translates to:
+  /// **'{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {incomes, plural, zero{{incomes} مصادر دخل} one{مصدر دخل واحد} two{مصدرا دخل} few{{incomes} مصادر دخل} many{{incomes} مصدر دخل} other{{incomes} مصدر دخل}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}}'**
+  String backupRestoreContents(int obligations, int incomes, int reminders);
+
   /// No description provided for @backupRestoreMore.
   ///
   /// In ar, this message translates to:
@@ -5616,6 +5628,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{القادمة (دورة واحدة)} =2{القادمة (دورتان)} few{القادمة ({count} دورات)} other{القادمة ({count} دورة)}}'**
   String obligationUpcomingCount(int count);
+
+  /// No description provided for @reportDebtMovement.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة ديون الشهر'**
+  String get reportDebtMovement;
 
   /// No description provided for @reportMonthMovement.
   ///

@@ -673,6 +673,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personPaymentQuickQuarter => '25%';
 
   @override
+  String personPaymentOnlyReduces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count debts go down, but none is settled in full',
+      one: 'The debt goes down, but is not settled in full',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String personPaymentRecordedToast(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2706,6 +2717,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupRestoreContents(int obligations, int incomes, int reminders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      obligations,
+      locale: localeName,
+      other: '$obligations commitments',
+      one: '1 commitment',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      incomes,
+      locale: localeName,
+      other: '$incomes incomes',
+      one: '1 income',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      reminders,
+      locale: localeName,
+      other: '$reminders reminders',
+      one: '1 reminder',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
   String backupRestoreMore(int obligations, int reminders, int links) {
     String _temp0 = intl.Intl.pluralLogic(
       obligations,
@@ -3343,6 +3377,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get reportDebtMovement => 'Debt payments this month';
 
   @override
   String get reportMonthMovement => 'This month\'s movement';

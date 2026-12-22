@@ -285,7 +285,7 @@ void main() {
           ledger: 'Ledger',
           obligations: 'Obligations',
           more: 'More',
-          monthMovement: 'This month\'s movement',
+          monthMovement: 'Debt payments this month',
           payment: 'Record a payment',
           filters: 'Filters',
           manageIncome: 'Manage income',
@@ -301,7 +301,7 @@ void main() {
           ledger: 'السجل',
           obligations: 'التزامات',
           more: 'المزيد',
-          monthMovement: 'حركة الشهر',
+          monthMovement: 'حركة ديون الشهر',
           payment: 'تسجيل دفعة',
           filters: 'الفلاتر',
           manageIncome: 'إدارة الدخل',
@@ -530,11 +530,8 @@ void main() {
     // every figure above it has to end on the same axis.
     final Finder chevron = find.descendant(
       of: budgetCard,
-      matching: find.byIcon(
-        direction == TextDirection.rtl
-            ? AppIcons.chevronLeft
-            : AppIcons.chevronRight,
-      ),
+      // One icon in both scripts: it mirrors by itself in Arabic.
+      matching: find.byIcon(AppIcons.chevronRight),
     );
     expect(chevron, findsOneWidget);
     final Rect chevronRect = tester.getRect(chevron);

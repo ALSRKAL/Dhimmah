@@ -316,6 +316,14 @@
   "personPaymentPayAll": "سداد الكل",
   "personPaymentQuickHalf": "50%",
   "personPaymentQuickQuarter": "25%",
+  "personPaymentOnlyReduces": "{count, plural, =1{سينقص الدين ولن يُسدَّد بالكامل} =2{سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل} few{ستنقص {count} ديون ولن يُسدَّد أيٌّ منها بالكامل} other{سينقص {count} دينًا ولن يُسدَّد أيٌّ منها بالكامل}}",
+  "@personPaymentOnlyReduces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "personPaymentRecordedToast": "{count, plural, =1{تم تسجيل دفعة} =2{تم تسجيل دفعتين} few{تم تسجيل {count} دفعات} other{تم تسجيل {count} دفعة}}",
   "@personPaymentRecordedToast": {
     "placeholders": {
@@ -1378,6 +1386,20 @@
       }
     }
   },
+  "backupRestoreContents": "{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {incomes, plural, zero{{incomes} مصادر دخل} one{مصدر دخل واحد} two{مصدرا دخل} few{{incomes} مصادر دخل} many{{incomes} مصدر دخل} other{{incomes} مصدر دخل}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}}",
+  "@backupRestoreContents": {
+    "placeholders": {
+      "obligations": {
+        "type": "int"
+      },
+      "incomes": {
+        "type": "int"
+      },
+      "reminders": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreMore": "{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}} · {links, plural, zero{{links} ارتباطات} one{ارتباط واحد} two{ارتباطان} few{{links} ارتباطات} many{{links} ارتباطًا} other{{links} ارتباط}}",
   "@backupRestoreMore": {
     "placeholders": {
@@ -1774,6 +1796,7 @@
       }
     }
   },
+  "reportDebtMovement": "حركة ديون الشهر",
   "reportMonthMovement": "حركة الشهر",
   "reportNetReceived": "استلمتَ أكثر مما دفعت بـ {amount}",
   "@reportNetReceived": {
