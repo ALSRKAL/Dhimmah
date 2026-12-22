@@ -289,7 +289,7 @@ abstract class _Sheet {
     );
   }
 
-  /// Draws [logical], deciding direction and alignment from the string itself.
+  /// Draws [text], deciding direction and alignment from the string itself.
   ///
   /// Neither is the document's language, and getting that wrong is what makes an
   /// Arabic statement look almost right:
@@ -308,11 +308,12 @@ abstract class _Sheet {
   /// in it is broken into lines against it here ([_setArabic]); the rest is
   /// left to the renderer, which breaks it.
   pw.Widget _text(
-    String logical, {
+    String text, {
     required pw.TextStyle style,
     bool atEnd = false,
     double? maxWidth,
   }) {
+    final String logical = separateWordSigns(text);
     final bool alignRight = atEnd ? !_isRtl : _isRtl;
     final pw.Widget? set = _setArabic(
       logical,
@@ -321,20 +322,16 @@ abstract class _Sheet {
       maxWidth: maxWidth,
     );
     if (set != null) return set;
-    final bool rtl = containsArabic(logical);
-    final String shaped = pdfText(logical);
     return pw.Text(
-      rtl ? rightToLeftParagraphs(shaped) : shaped,
-      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-      textAlign: alignRight
-          ? (rtl ? pw.TextAlign.start : pw.TextAlign.end)
-          : (rtl ? pw.TextAlign.end : pw.TextAlign.start),
+      pdfText(logical),
+      textDirection: pw.TextDirection.ltr,
+      textAlign: alignRight ? pw.TextAlign.end : pw.TextAlign.start,
       style: style,
     );
   }
 
   /// Sets text that contains Arabic line by line and word by word, or returns
-  /// null when a word is too wide to fit a line on its own.
+  /// null when it has none.
   ///
   /// The renderer places the words of a right-to-left line by their ink width
   /// rather than their advance, so each gap moves by the difference between two
@@ -347,10 +344,10 @@ abstract class _Sheet {
   /// The lines are broken here as well, at the spaces, against [maxWidth]. A
   /// paragraph handed to the renderer is ordered by its own bidirectional
   /// pass, which re-shapes what it is given — «للاستعادة» lost its lam-alef —
-  /// and throws outright on some lines, so no Arabic goes to it that does not
-  /// have to. A paragraph keeps one direction over all its lines, from its
-  /// first letter. A word too wide for a line of its own is the exception:
-  /// only the renderer can break inside a word, so that text is left to it.
+  /// and throws outright on some lines, so no Arabic is ever given to it to
+  /// order. A paragraph keeps one direction over all its lines, from its first
+  /// letter. A word too wide for a line of its own is broken inside
+  /// ([brokenWord]).
   pw.Widget? _setArabic(
     String logical, {
     required pw.TextStyle style,
@@ -381,10 +378,14 @@ abstract class _Sheet {
 
       List<String> line = <String>[];
       double width = 0;
-      for (final String word in words) {
-        final double advance = _advance(word, style);
+      bool fits(String word) =>
+          maxWidth == null || _advance(drawnWord(word), style) <= maxWidth;
+      for (final String word in <String>[
+        for (final String word in words)
+          if (fits(word)) word else ...brokenWord(word, fits),
+      ]) {
+        final double advance = _advance(drawnWord(word), style);
         if (maxWidth != null) {
-          if (advance > maxWidth) return null;
           if (line.isNotEmpty && width + gap + advance > maxWidth) {
             lines.add(lineOf(line));
             line = <String>[];
@@ -441,27 +442,15 @@ abstract class _Sheet {
 
   /// One word of a line set by [_setArabic].
   ///
-  /// Even alone, a right-to-left word is placed by its ink, and moves inside
-  /// its own box by its end letters' margins: «شخصية:» sat a point off, and
-  /// the gap after the colon looked doubled. A word [reversedArabicWord] can
-  /// order is handed over already in drawing order, left to right, and is
-  /// placed by its advance like any other; the rest keep their direction.
-  pw.Widget _word(String word, pw.TextStyle style) {
-    final String? reversed = reversedArabicWord(word);
-    if (reversed != null) {
-      return pw.Text(
-        reversed,
-        textDirection: pw.TextDirection.ltr,
-        style: style,
-      );
-    }
-    final bool rtl = containsArabic(word);
-    return pw.Text(
-      rtl ? rightToLeftParagraphs(word) : word,
-      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-      style: style,
-    );
-  }
+  /// The renderer places a right-to-left word by its ink, even alone, and moves
+  /// it inside its own box by its end letters' margins: «شخصية:» sat a point
+  /// off, and the gap after the colon looked doubled. Handed over already in
+  /// drawing order, left to right, it is placed by its advance like any other.
+  pw.Widget _word(String word, pw.TextStyle style) => pw.Text(
+    drawnWord(word),
+    textDirection: pw.TextDirection.ltr,
+    style: style,
+  );
 
   /// The top of a first page: the mark and what the document is on the
   /// reading side, its number and date on the other, and the two rules.
