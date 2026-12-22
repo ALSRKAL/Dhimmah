@@ -886,9 +886,10 @@ Found on the phone, in the statement, and in first use:
     a fresh install — with no location permission.
 
 65. **No receipt and no statement in riyals.** The PDF renderer takes «﷼» apart
-    into letters and threw on it, so neither document could be made for a debt
-    in Yemeni or Saudi riyals. The sign is now drawn as the single character it
-    is.
+    into letters and threw on it. A statement names its currency's sign, so
+    none could be made for debts in Yemeni or Saudi riyals; a receipt failed
+    the same way when that riyal was the default currency. The sign is now
+    drawn as the single character it is.
 66. **A crossed box before «محمد/علي».** Arabic words with a digit, a slash or a
     bracket in them were handed to the renderer behind a direction mark the font
     does not have, and it drew a box in its place. They are put in order before

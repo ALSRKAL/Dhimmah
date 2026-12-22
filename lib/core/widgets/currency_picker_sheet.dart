@@ -107,10 +107,16 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
         top: false,
         child: SizedBox(
           // A fixed height, so the sheet does not jump as a search narrows it;
-          // less when the keyboard is up, so the field stays on screen.
+          // less when the keyboard is up, so the field stays on screen and the
+          // drag handle above it stays clear of the status bar.
           height: math.min(
             media.size.height * 0.85,
-            media.size.height - keyboard - media.viewPadding.top - 24,
+            media.size.height -
+                keyboard -
+                View.of(context).viewPadding.top /
+                    View.of(context).devicePixelRatio -
+                kMinInteractiveDimension -
+                AppSpacing.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

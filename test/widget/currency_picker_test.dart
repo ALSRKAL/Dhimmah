@@ -159,11 +159,18 @@ void main() {
     ) async {
       phone(tester, 360, 640);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.view.viewPadding = const FakeViewPadding(top: 30);
+      tester.view.padding = const FakeViewPadding(top: 30);
       await open(tester, onPicked: (_) {}, scale: 1.5);
       await tester.enterText(find.byType(TextField), 'زززز');
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(BottomSheet)).dy,
+        greaterThanOrEqualTo(30),
+        reason: 'the drag handle is under the status bar',
+      );
     });
   });
 
