@@ -3445,6 +3445,12 @@ abstract class AppLocalizations {
   /// **'قيّم التطبيق'**
   String get settingsRateApp;
 
+  /// No description provided for @settingsRateAppBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح صفحته في Google Play'**
+  String get settingsRateAppBody;
+
   /// No description provided for @settingsReminderLead.
   ///
   /// In ar, this message translates to:
@@ -3486,6 +3492,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإعدادات'**
   String get settingsTitle;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التطبيق'**
+  String get shareApp;
+
+  /// No description provided for @shareAppBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسله لمن يحتاج دفترًا لديونه'**
+  String get shareAppBody;
+
+  /// No description provided for @shareAppMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذِمّة: دفتر للديون والحسابات يعمل بدون إنترنت، ويرسل كشف الحساب PDF بالعربي.\n{link}'**
+  String shareAppMessage(String link);
 
   /// No description provided for @shareFooter.
   ///
@@ -5400,6 +5424,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مخالصة'**
   String get reportClearanceTitle;
+
+  /// No description provided for @reportAppLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل تطبيق ذِمّة من Google Play'**
+  String get reportAppLink;
 
   /// No description provided for @reportFooterNotice.
   ///

@@ -1967,6 +1967,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRateApp => 'قيّم التطبيق';
 
   @override
+  String get settingsRateAppBody => 'تُفتح صفحته في Google Play';
+
+  @override
   String get settingsReminderLead => 'التذكير قبل الاستحقاق';
 
   @override
@@ -1986,6 +1989,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get shareApp => 'شارك التطبيق';
+
+  @override
+  String get shareAppBody => 'أرسله لمن يحتاج دفترًا لديونه';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'ذِمّة: دفتر للديون والحسابات يعمل بدون إنترنت، ويرسل كشف الحساب PDF بالعربي.\n$link';
+  }
 
   @override
   String get shareFooter => 'أُرسلت من تطبيق ذِمّة';
@@ -3291,6 +3305,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportClearanceTitle => 'مخالصة';
+
+  @override
+  String get reportAppLink => 'حمّل تطبيق ذِمّة من Google Play';
 
   @override
   String get reportFooterNotice =>

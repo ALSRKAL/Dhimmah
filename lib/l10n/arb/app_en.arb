@@ -986,6 +986,7 @@
   "settingsPrivacyPolicyBody": "Opens in your browser",
   "linkOpenFailed": "Couldn't open the link. Check that a browser is available.",
   "settingsRateApp": "Rate Dhimmah",
+  "settingsRateAppBody": "Opens its page on Google Play",
   "settingsReminderLead": "Remind me before it is due",
   "settingsRemindersEnabled": "Reminders",
   "settingsRemindersEnabledBody": "Local notifications that work offline",
@@ -993,6 +994,16 @@
   "settingsSendFeedback": "Send feedback",
   "settingsTheme": "Theme",
   "settingsTitle": "Settings",
+  "shareApp": "Share Dhimmah",
+  "shareAppBody": "Send it to someone who keeps track of debts",
+  "shareAppMessage": "Dhimmah: a debt and account book that works offline and sends statements as PDF.\n{link}",
+  "@shareAppMessage": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
   "shareFooter": "Shared from Dhimmah",
   "shareLineDirectionIOwe": "I owe this",
   "shareLineDirectionOwedToMe": "Owed to me",
@@ -1678,6 +1689,7 @@
   "reportPeriodUntil": "As of",
   "reportOpeningBalance": "Opening balance",
   "reportClearanceTitle": "Clearance",
+  "reportAppLink": "Get Dhimmah on Google Play",
   "reportFooterNotice": "Prepared from the issuer's own records in Dhimmah; it is not an acknowledgement by the other party.",
   "reportClearanceSentence": "Nothing is outstanding between the two parties as of {date}, according to the records kept in Dhimmah.",
   "@reportClearanceSentence": {

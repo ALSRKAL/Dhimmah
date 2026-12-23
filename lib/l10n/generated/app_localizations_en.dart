@@ -1947,6 +1947,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRateApp => 'Rate Dhimmah';
 
   @override
+  String get settingsRateAppBody => 'Opens its page on Google Play';
+
+  @override
   String get settingsReminderLead => 'Remind me before it is due';
 
   @override
@@ -1967,6 +1970,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get shareApp => 'Share Dhimmah';
+
+  @override
+  String get shareAppBody => 'Send it to someone who keeps track of debts';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Dhimmah: a debt and account book that works offline and sends statements as PDF.\n$link';
+  }
 
   @override
   String get shareFooter => 'Shared from Dhimmah';
@@ -3211,6 +3225,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportClearanceTitle => 'Clearance';
+
+  @override
+  String get reportAppLink => 'Get Dhimmah on Google Play';
 
   @override
   String get reportFooterNotice =>

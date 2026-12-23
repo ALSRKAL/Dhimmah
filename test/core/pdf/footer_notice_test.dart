@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dhimmah/core/brand/brand_mark.dart';
 import 'package:dhimmah/core/formatting/app_formatting.dart';
+import 'package:dhimmah/core/links.dart';
 import 'package:dhimmah/core/money/currency.dart';
 import 'package:dhimmah/core/money/money.dart';
 import 'package:dhimmah/core/pdf/pdf_text.dart';
@@ -99,7 +100,7 @@ void main() {
     );
   }
 
-  Future<PdfInspection> renderStatement(StatementData data) async {
+  Future<Uint8List> statementBytes(StatementData data) async {
     final AppLocalizations l10n =
         lookupAppLocalizations(Locale(data.language.code));
     final AppFormatting formatting = AppFormatting(
@@ -108,7 +109,7 @@ void main() {
       defaultCurrency: currency,
       localizations: l10n,
     );
-    final Uint8List bytes = await StatementDocument(
+    return StatementDocument(
       data: data,
       localizations: l10n,
       formatting: formatting,
@@ -116,10 +117,9 @@ void main() {
       semiBoldFont: semiBold,
       mark: mark,
     ).build().save();
-    return inspectPdf(bytes);
   }
 
-  Future<PdfInspection> renderReceipt(ReceiptData data) async {
+  Future<Uint8List> receiptBytes(ReceiptData data) async {
     final AppLocalizations l10n =
         lookupAppLocalizations(Locale(data.language.code));
     final AppFormatting formatting = AppFormatting(
@@ -128,7 +128,7 @@ void main() {
       defaultCurrency: currency,
       localizations: l10n,
     );
-    final Uint8List bytes = await ReceiptDocument(
+    return ReceiptDocument(
       data: data,
       localizations: l10n,
       formatting: formatting,
@@ -136,8 +136,13 @@ void main() {
       semiBoldFont: semiBold,
       mark: mark,
     ).build().save();
-    return inspectPdf(bytes);
   }
+
+  Future<PdfInspection> renderStatement(StatementData data) async =>
+      inspectPdf(await statementBytes(data));
+
+  Future<PdfInspection> renderReceipt(ReceiptData data) async =>
+      inspectPdf(await receiptBytes(data));
 
   String visual(String logicalWord) =>
       shapeArabic(logicalWord).split('').reversed.join();
@@ -224,6 +229,88 @@ void main() {
       final PdfInspection page = await renderReceipt(receipt());
       expect(page.pageCount, 1);
       expect(drewOn(page, 'الطرف', 1), isTrue);
+    });
+  });
+
+  group('the way to the app', () {
+    /// The words of the link, where they are drawn on the last page.
+    ///
+    /// «Google» is in both languages and nowhere else in either document.
+    void expectLinked(Uint8List bytes, {required bool rightToLeft}) {
+      final PdfInspection page = inspectPdf(bytes);
+      final PdfLink link = linksIn(bytes).single;
+      expect(link.url, AppLinks.playListingFromDocument.toString());
+
+      final List<PdfRun> line = page.lineContaining('Google');
+      expect(line, isNotEmpty, reason: 'the link is drawn, not only present');
+      expect(line.first.page, page.pageCount);
+      expect(
+        page.runs.where((PdfRun run) => run.text.contains('Google')).length,
+        1,
+        reason: 'once in the document, not on every page',
+      );
+
+      // The area that answers a tap is the words, and all of them.
+      expect(link.left, closeTo(line.first.x, 1));
+      expect(link.right, closeTo(line.last.right, 1));
+      expect(line.first.y, inInclusiveRange(link.bottom, link.top));
+
+      // Inside the margins, on the side the document starts from.
+      expect(link.left, greaterThanOrEqualTo(38 - 0.5));
+      expect(link.right, lessThanOrEqualTo(page.width - 38 + 0.5));
+      expect(link.bottom, greaterThan(0));
+      if (rightToLeft) {
+        expect(link.right, closeTo(page.width - 38, 1));
+      } else {
+        expect(link.left, closeTo(38, 1));
+      }
+
+      // Below the notice, touching nothing above it.
+      final double above = page.runs
+          .where(
+            (PdfRun run) =>
+                run.page == page.pageCount && run.y > line.first.y + 0.5,
+          )
+          .map((PdfRun run) => run.y)
+          .reduce((double a, double b) => a < b ? a : b);
+      expect(above - line.first.y, greaterThan(8.5));
+    }
+
+    test('ends a long statement, once', () async {
+      final Uint8List bytes = await statementBytes(longStatement());
+      expect(inspectPdf(bytes).pageCount, 3);
+      expectLinked(bytes, rightToLeft: true);
+    });
+
+    test('ends the English statement', () async {
+      expectLinked(
+        await statementBytes(longStatement(language: AppLanguage.english)),
+        rightToLeft: false,
+      );
+    });
+
+    test('ends a receipt in both languages, still on one page', () async {
+      for (final AppLanguage language in <AppLanguage>[
+        AppLanguage.arabic,
+        AppLanguage.english,
+      ]) {
+        final Uint8List bytes = await receiptBytes(receipt(language: language));
+        expect(inspectPdf(bytes).pageCount, 1);
+        expectLinked(bytes, rightToLeft: language == AppLanguage.arabic);
+      }
+    });
+
+    test('says nothing about whose document it is in', () async {
+      // Two people, two documents, one address: the link counts installs and
+      // cannot be used to tell which statement was followed.
+      expect(
+        AppLinks.playListingFromDocument.queryParameters,
+        <String, String>{
+          'id': 'com.dhimmah.dhimmah',
+          'utm_source': 'statement',
+          'utm_campaign': 'app',
+        },
+      );
     });
   });
 }

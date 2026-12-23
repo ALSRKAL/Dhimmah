@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dhimmah/app/providers.dart';
 import 'package:dhimmah/app/router.dart';
 import 'package:dhimmah/core/formatting/app_formatting.dart';
+import 'package:dhimmah/core/links.dart';
 import 'package:dhimmah/core/money/currency.dart';
 import 'package:dhimmah/core/money/money.dart';
 import 'package:dhimmah/core/utils/dates.dart';
@@ -15,7 +16,9 @@ import 'package:dhimmah/features/reports/reports_screen.dart';
 import 'package:dhimmah/features/settings/backup_screen.dart';
 import 'package:dhimmah/features/settings/settings_screen.dart';
 import 'package:dhimmah/l10n/generated/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -51,7 +54,10 @@ void main() {
     }
   }
 
-  Future<ProviderContainer> openMore(WidgetTester tester) async {
+  Future<ProviderContainer> openMore(
+    WidgetTester tester, {
+    Future<bool> Function(Uri)? urlOpener,
+  }) async {
     await seedLedger(db);
     final ProviderContainer container = await pumpDhimmah(
       tester,
@@ -59,6 +65,7 @@ void main() {
       fileGateway: FakeFileGateway(),
       backupDirectory: backups,
       backupFolders: FakeBackupLocationRepository(),
+      urlOpener: urlOpener,
     );
     await settle(tester);
     await tester.tap(find.text('المزيد').last);
@@ -145,6 +152,87 @@ void main() {
       expect(GoRouterState.of(inside).uri.path, path, reason: title);
       GoRouter.of(inside).pop();
       await settle(tester);
+    }
+  });
+
+  Future<void> tapRow(WidgetTester tester, String title) async {
+    final Finder row = find.widgetWithText(SettingsTile, title);
+    await tester.ensureVisible(row);
+    await settle(tester);
+    await tester.tap(row);
+    await settle(tester);
+  }
+
+  testWidgets('rating opens the Play listing', (WidgetTester tester) async {
+    final List<Uri> opened = <Uri>[];
+    await openMore(
+      tester,
+      urlOpener: (Uri url) async {
+        opened.add(url);
+        return true;
+      },
+    );
+    await tapRow(tester, 'قيّم التطبيق');
+
+    expect(opened, <Uri>[AppLinks.playListing]);
+    expect(
+      opened.single.toString(),
+      'https://play.google.com/store/apps/details?id=com.dhimmah.dhimmah',
+    );
+  });
+
+  testWidgets('when nothing can open the listing, the screen says so', (
+    WidgetTester tester,
+  ) async {
+    await openMore(tester, urlOpener: (Uri url) async => false);
+    await tapRow(tester, 'قيّم التطبيق');
+
+    expect(
+      find.text('تعذّر فتح الرابط. تأكد من وجود متصفح على الجهاز.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sharing hands the invitation to the share sheet', (
+    WidgetTester tester,
+  ) async {
+    const MethodChannel channel =
+        MethodChannel('dev.fluttercommunity.plus/share');
+    final List<MethodCall> calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (MethodCall call) async {
+        calls.add(call);
+        return 'shared';
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    await openMore(tester);
+    await tapRow(tester, 'شارك التطبيق');
+
+    final Map<Object?, Object?> sent =
+        calls.single.arguments as Map<Object?, Object?>;
+    expect(sent['text'], contains(AppLinks.playListingFromShare.toString()));
+    expect(sent['subject'], 'ذِمّة');
+    // Nothing of the ledger goes with it.
+    expect(sent['text'], isNot(contains('محمد')));
+  });
+
+  testWidgets('an iPhone is not offered the Play listing', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await openMore(tester);
+      expect(find.text('الإعدادات'), findsWidgets);
+      expect(find.text('قيّم التطبيق'), findsNothing);
+      expect(find.text('شارك التطبيق'), findsNothing);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
     }
   });
 }

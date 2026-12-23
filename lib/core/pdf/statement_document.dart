@@ -8,6 +8,7 @@ import '../../l10n/enum_labels.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../brand/brand_mark.dart';
 import '../formatting/app_formatting.dart';
+import '../links.dart';
 import '../money/money.dart';
 import '../utils/dates.dart';
 import 'pdf_text.dart';
@@ -714,6 +715,10 @@ abstract class _Sheet {
   /// was made from the issuer's own records and is not the other party's
   /// acknowledgement. It is deliberately only on the last page — a disclaimer
   /// repeated under every page is noise, and a document is read to its end.
+  ///
+  /// Under it, once and for the same reason, is where the app can be found. The
+  /// document reaches someone who may not have it, and its name alone does not
+  /// lead there.
   pw.Widget _footerOf(pw.Context context, String number) {
     final bool isLastPage = context.pageNumber == context.pagesCount;
     return pw.Container(
@@ -769,8 +774,27 @@ abstract class _Sheet {
               ),
               maxWidth: _contentWidth,
             ),
+            pw.SizedBox(height: 3),
+            _appLink(),
           ],
         ],
+      ),
+    );
+  }
+
+  /// The app's page on Google Play, as a link.
+  ///
+  /// Aligned rather than stretched, so the area that answers a tap is the words
+  /// and not the whole width of the page beside them.
+  pw.Widget _appLink() {
+    return pw.Align(
+      alignment: _isRtl ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
+      child: pw.UrlLink(
+        destination: AppLinks.playListingFromDocument.toString(),
+        child: _text(
+          localizations.reportAppLink,
+          style: const pw.TextStyle(fontSize: 8.5, color: DocumentColors.brand),
+        ),
       ),
     );
   }
