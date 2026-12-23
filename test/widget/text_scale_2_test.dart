@@ -146,6 +146,10 @@ void main() {
     await tapAndSettle(tester, find.text('المزيد').last);
     final Finder settings = find.text('الإعدادات');
     await reveal(tester, settings);
+    // Built, but it can start behind the navigation bar: scroll to it, as a
+    // person would.
+    await tester.ensureVisible(settings.last);
+    await tester.pumpAndSettle();
     await tapAndSettle(tester, settings.last);
     expectNoOverflow(tester, 'settings');
     GoRouter.of(tester.element(find.byType(Scaffold).last)).pop();

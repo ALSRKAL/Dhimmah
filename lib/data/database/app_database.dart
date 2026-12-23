@@ -86,13 +86,18 @@ class AppDatabase extends _$AppDatabase {
   /// month's commitments. It is a new table and nothing else: no existing table
   /// gained, lost or renamed a column, so an upgrade touches no existing row and
   /// a file written by any earlier version arrives whole.
+  ///
+  /// 7 changed no table at all. It marks files that may hold a currency an
+  /// earlier build does not know: such a build reads an unknown code as rupees,
+  /// so it would show five dinars as ₹50 and save it that way on the next edit.
+  /// With the number raised it refuses the file instead, before reading it.
   @override
   int get schemaVersion => currentSchemaVersion;
 
   /// The schema this build writes. Named as a constant so a test can assert
   /// "a file from the future is refused" without repeating the number, and so a
   /// later version has exactly one place to change.
-  static const int currentSchemaVersion = 6;
+  static const int currentSchemaVersion = 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,6 +138,7 @@ class AppDatabase extends _$AppDatabase {
             // records an income never writes to it.
             await m.createTable(incomes);
           }
+          // Nothing for 7: the version is the message. See [schemaVersion].
           // **Last, and it has to stay last.**
           //
           // It used to run in the middle of the version 3 step, which was

@@ -78,11 +78,12 @@ abstract final class AppFeedback {
     required String message,
     required VoidCallback onUndo,
     String? undoLabel,
+    IconData icon = AppIcons.delete,
   }) {
     _show(
       context,
       message: message,
-      icon: AppIcons.delete,
+      icon: icon,
       iconColor: context.palette.textSecondary,
       actionLabel: undoLabel ?? AppLocalizations.of(context).actionUndo,
       onAction: onUndo,
@@ -184,6 +185,10 @@ abstract final class AppFeedback {
       ..showSnackBar(
         SnackBar(
           duration: duration,
+          // Flutter now keeps a message that has an action until it is swiped
+          // away. The undo offer followed people from screen to screen, over
+          // whichever button was at the bottom of each.
+          persist: false,
           content: Row(
             children: <Widget>[
               leading ?? Icon(icon, size: 18, color: iconColor),

@@ -285,7 +285,7 @@ class _NewPersonFormState extends ConsumerState<_NewPersonForm> {
             AppTextField(
               label: localizations.personNameLabel,
               controller: _name,
-              hint: localizations.fieldPersonHint,
+              hint: localizations.personNameHint,
               autofocus: true,
               prefixIcon: AppIcons.person,
               textInputAction: TextInputAction.next,

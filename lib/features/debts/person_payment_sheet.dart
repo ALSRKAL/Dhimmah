@@ -23,6 +23,7 @@ import '../../domain/entities/drafts.dart';
 import '../../domain/entities/ledger_views.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/enums/debt_enums.dart';
+import '../../domain/services/debt_calculator.dart';
 import '../../domain/services/payment_allocator.dart';
 import '../../l10n/enum_labels.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -403,7 +404,9 @@ class _PersonPaymentSheetState extends ConsumerState<PersonPaymentSheet> {
       for (final DebtView view in payable) {
         if (view.currency == currency) total += view.remainingMinor;
       }
-      if (total > bestTotal) {
+      if (bestTotal < 0 ||
+          DebtCalculator.compareMagnitude(total, currency, bestTotal, best) >
+              0) {
         bestTotal = total;
         best = currency;
       }
@@ -446,17 +449,17 @@ class _PersonPaymentSheetState extends ConsumerState<PersonPaymentSheet> {
     // writing the same money into the ledger twice. The flag is the guard; the
     // disabled button is only how the user is told about it.
     if (_busy) return;
-    if (!isAmountWithinRange(_amountMinor)) {
+    final PersonLedger ledger =
+        ref.read(personLedgerProvider(widget.personId)).value ?? widget.ledger;
+    final List<DebtView> payable = _payableDebts(ledger);
+    final AppCurrency currency = _activeCurrencyOf(payable);
+    if (!isAmountWithinRange(_amountMinor, currency)) {
       AppFeedback.error(context, localizations.validationInvalidAmount);
       return;
     }
     setState(() => _busy = true);
 
     final LedgerService service = ref.read(ledgerServiceProvider);
-    final PersonLedger ledger =
-        ref.read(personLedgerProvider(widget.personId)).value ?? widget.ledger;
-    final List<DebtView> payable = _payableDebts(ledger);
-    final AppCurrency currency = _activeCurrencyOf(payable);
     final DebtDirection direction =
         _activeDirectionOf(payable, currency);
     final int cap = PaymentAllocator.capacityMinor(
@@ -495,6 +498,7 @@ class _PersonPaymentSheetState extends ConsumerState<PersonPaymentSheet> {
       Navigator.of(context).pop(true);
       AppFeedback.undoable(
         context,
+        icon: AppIcons.checkCircle,
         message: <String>[
           localizations.personPaymentRecordedToast(written.length),
           if (settled > 0) localizations.personPaymentSettledToast(settled),
@@ -1172,10 +1176,12 @@ class _ImpactCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  localizations.personPaymentSettlingCount(settling),
+                  settling == 0 && changing > 0
+                      ? localizations.personPaymentOnlyReduces(changing)
+                      : localizations.personPaymentSettlingCount(settling),
                   style: theme.textTheme.bodySmall?.copyWith(color: accent),
                 ),
-                if (changing > 0)
+                if (settling > 0 && changing > 0)
                   Text(
                     localizations.personPaymentLeftoverCount(changing),
                     style: theme.textTheme.bodySmall?.copyWith(color: accent),

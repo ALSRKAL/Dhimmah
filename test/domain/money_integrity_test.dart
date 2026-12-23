@@ -173,8 +173,8 @@ void main() {
         AmountRules.maxMinor + 1,
       ]) {
         expect(
-          isAmountWithinRange(value),
-          AmountRules.isValid(value),
+          isAmountWithinRange(value, AppCurrency.inr),
+          AmountRules.isValid(value, AppCurrency.inr),
           reason: 'the input helper disagrees with the domain rule at $value',
         );
       }

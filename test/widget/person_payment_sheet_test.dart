@@ -432,6 +432,30 @@ void main() {
     expect(await service.payments.getAll(), isEmpty);
   });
 
+  testWidgets('the undo offer leaves by itself after a few seconds',
+      (WidgetTester tester) async {
+    await debt(title: 'الأول', rupees: 1000, dueInDays: 1);
+    await openSheet(tester);
+    await enterAmount(tester, '400');
+    await tap(tester, 'حفظ الدفعة');
+    expect(find.text('تراجع'), findsOneWidget);
+
+    // Flutter keeps a message with an action for good unless told otherwise,
+    // and it covered the button at the bottom of every screen after it.
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('تراجع'), findsNothing);
+  });
+
+  testWidgets('a part payment on the only debt does not mention another debt',
+      (WidgetTester tester) async {
+    await debt(title: 'الأول', rupees: 1000, dueInDays: 1);
+    await openSheet(tester);
+    await enterAmount(tester, '400');
+    expect(find.text('سينقص الدين ولن يُسدَّد بالكامل'), findsOneWidget);
+    expect(find.textContaining('دين آخر'), findsNothing);
+  });
+
   testWidgets('a legacy shared record is named, and left out of the split',
       (WidgetTester tester) async {
     final Person khalid =

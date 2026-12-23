@@ -682,6 +682,30 @@ List<PdfRun> lineWithAllWords(PdfInspection page, String phrase) {
       );
     });
 
+    test('an Arabic name does not turn an English sentence round', () async {
+      // It read "owes أحمد", which says he is the one owed.
+      for (final (String name, String expected) in <(String, String)>[
+        ('أحمد', '${visual('أحمد')} owes'),
+        ('أحمد علي', '${visual('علي')} ${visual('أحمد')} owes'),
+        ('أحمد 2', '2 ${visual('أحمد')} owes'),
+      ]) {
+        final PdfInspection page = inspectPdf(
+          await render(
+            _arabicStatement(
+              language: AppLanguage.english,
+              name: name,
+              direction: DebtDirection.owedToMe,
+            ),
+            language: AppLanguage.english,
+          ),
+        );
+        expect(
+          page.lineContaining('owes').map((PdfRun run) => run.text).join(' '),
+          expected,
+        );
+      }
+    });
+
     test('the other way round, the person is the one who owes', () async {
       final PdfInspection page = inspectPdf(
         await render(

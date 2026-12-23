@@ -6,13 +6,16 @@ import '../../app/backup_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/formatting/app_formatting.dart';
+import '../../core/links.dart';
 import '../../core/money/currency.dart';
 import '../../core/money/money.dart';
+import '../../core/share/share_service.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/dhimmah_logo.dart';
+import '../../core/widgets/feedback.dart';
 import '../../core/widgets/settings_tile.dart';
 import '../../domain/entities/monthly_report.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -41,6 +44,10 @@ class MoreScreen extends ConsumerWidget {
         )
         .value;
     final DateTime? lastBackup = ref.watch(lastBackupAtProvider).value;
+    // Both rows lead to the Play listing, and the App Store has none to lead
+    // to yet: an iPhone is not offered a page it cannot install from.
+    final bool onGooglePlay =
+        Theme.of(context).platform == TargetPlatform.android;
 
     return Scaffold(
       appBar: AppBar(title: Text(localizations.moreTitle)),
@@ -67,7 +74,7 @@ class MoreScreen extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        localizations.reportMonthMovement,
+                        localizations.reportDebtMovement,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -136,6 +143,20 @@ class MoreScreen extends ConsumerWidget {
                 icon: AppIcons.cloudOff,
                 onTap: () => context.push(AppRoutes.backup),
               ),
+              if (onGooglePlay) ...<Widget>[
+                SettingsTile(
+                  title: localizations.shareApp,
+                  subtitle: localizations.shareAppBody,
+                  icon: AppIcons.share,
+                  onTap: () => _shareApp(context),
+                ),
+                SettingsTile(
+                  title: localizations.settingsRateApp,
+                  subtitle: localizations.settingsRateAppBody,
+                  icon: AppIcons.star,
+                  onTap: () => _rateApp(context, ref),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -170,6 +191,36 @@ class MoreScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _shareApp(BuildContext context) async {
+    final AppLocalizations localizations = AppLocalizations.of(context);
+    final ShareService service = ShareService(
+      localizations: localizations,
+      formatting: context.formatting,
+    );
+    try {
+      await service.shareText(
+        service.appInvitation(),
+        subject: localizations.appName,
+      );
+    } on Object {
+      if (!context.mounted) return;
+      AppFeedback.error(context, localizations.somethingWentWrong);
+    }
+  }
+
+  /// Opens the Play listing, where a rating is given.
+  ///
+  /// The Play app or the browser makes the request, so the app still needs no
+  /// internet permission of its own.
+  Future<void> _rateApp(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations localizations = AppLocalizations.of(context);
+    final bool opened =
+        await ref.read(urlOpenerProvider)(AppLinks.playListing);
+    if (!opened && context.mounted) {
+      AppFeedback.error(context, localizations.linkOpenFailed);
+    }
   }
 
   /// The currency the month's figures are in: the first one in use, as the

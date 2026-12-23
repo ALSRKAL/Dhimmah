@@ -1199,10 +1199,10 @@ class _RestoreSheetState extends State<_RestoreSheet> {
           ),
           const SizedBox(height: 2),
           Text(
-            localizations.backupRestoreMore(
+            localizations.backupRestoreContents(
               preview.obligations,
+              preview.incomes,
               preview.reminders,
-              preview.links,
             ),
             style: theme.textTheme.bodySmall,
           ),
@@ -1287,6 +1287,8 @@ class _ModeOption extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadius.rMd,
       child: Container(
+        // Both choices the same width, whatever their text.
+        width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           borderRadius: AppRadius.rMd,

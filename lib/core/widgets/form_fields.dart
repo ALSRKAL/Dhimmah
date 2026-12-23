@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,12 +8,13 @@ import '../../l10n/enum_labels.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../formatting/app_formatting.dart';
 import '../money/currency.dart';
-import '../money/region_currency.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../utils/money_input.dart';
+import 'currency_picker_sheet.dart';
 import 'directional_field.dart';
+import 'keyboard_insets.dart';
 
 /// A labelled text field with consistent spacing and error presentation.
 class AppTextField extends StatelessWidget {
@@ -194,12 +197,18 @@ class _AmountFieldState extends State<AmountField> {
   /// field is to tap elsewhere. Android's has one, which is why the bar is not
   /// drawn there: it would be a second way to do what the keyboard already
   /// offers.
+  static const double _doneBarHeight = 44;
+
   final OverlayPortalController _doneBar = OverlayPortalController();
+  KeyboardInsetsState? _insets;
 
   String? _error;
 
   /// Whether what is typed is currently past what the parser will accept.
   bool _rejected = false;
+
+  /// Whether what is typed has a fraction the currency has no place for.
+  bool _tooPrecise = false;
 
   @override
   void initState() {
@@ -217,31 +226,75 @@ class _AmountFieldState extends State<AmountField> {
     _focus.addListener(_handleFocusChange);
   }
 
+  /// Reads the same text again when the currency under it changes.
+  ///
+  /// The caller holds minor units, and the same text is a different number of
+  /// them in a currency with other decimals: `10.00` is 1000 cents and 10000
+  /// fils. Without this the form would save a tenth of what is on screen.
+  @override
+  void didUpdateWidget(AmountField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final AppCurrency from = oldWidget.currency;
+    final AppCurrency to = widget.currency;
+    if (from.decimals == to.decimals && from.maxMajor == to.maxMajor) return;
+    // After the frame: the answer goes to the form through a callback that
+    // rebuilds it, which it may not do while it is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.currency != to) return;
+      final String? text =
+          amountTextForCurrency(_controller.text, from: from, to: to);
+      if (text != null && text != _controller.text) {
+        _controller.text = text; // Its listener reads it.
+      } else {
+        _handleChange(cannotHold: text == null);
+      }
+    });
+  }
+
   /// Shows the bar while the field has the keyboard, and takes it away after.
   void _handleFocusChange() {
     if (!mounted) return;
     final bool ios = Theme.of(context).platform == TargetPlatform.iOS;
     if (ios && _focus.hasFocus) {
       if (!_doneBar.isShowing) _doneBar.show();
-    } else if (_doneBar.isShowing) {
-      _doneBar.hide();
+      _insets?.raise(this, _doneBarHeight);
+    } else {
+      _hideDoneBar();
     }
     setState(() {});
   }
 
-  void _handleChange() {
+  void _hideDoneBar() {
+    if (_doneBar.isShowing) _doneBar.hide();
+    _insets?.lower(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _insets = KeyboardInsets.maybeOf(context);
+  }
+
+  /// [cannotHold]: the text came from a currency with more decimals and has a
+  /// fraction this one would drop, so it is refused rather than cut.
+  void _handleChange({bool cannotHold = false}) {
     final String typed = _controller.text.trim();
-    final int? minor =
-        typed.isEmpty ? null : parseAmountToMinor(typed, widget.currency);
+    final int? minor = typed.isEmpty || cannotHold
+        ? null
+        : parseAmountToMinor(typed, widget.currency);
     final bool usable = minor != null && minor > 0;
     // Something is on screen the parser will not accept — past the ceiling, or
     // malformed. Silently keeping the last good value would store a different
     // number from the one on screen, so the field says so and tells the caller to
     // stop trusting the value it was last handed.
     final bool rejected = typed.isNotEmpty && !usable;
-    if (rejected != _rejected) {
+    final bool tooPrecise = rejected &&
+        (cannotHold ||
+            (widget.currency.decimals == 0 && fractionDigitsIn(typed) > 0));
+    if (rejected != _rejected || tooPrecise != _tooPrecise) {
       setState(() {
         _rejected = rejected;
+        _tooPrecise = tooPrecise;
         _error = rejected
             ? AppLocalizations.of(context).validationAmountTooLarge
             : null;
@@ -261,7 +314,7 @@ class _AmountFieldState extends State<AmountField> {
     if (_ownsController) _controller.dispose();
     _focus.removeListener(_handleFocusChange);
     if (_ownsFocus) _focus.dispose();
-    if (_doneBar.isShowing) _doneBar.hide();
+    _hideDoneBar();
     super.dispose();
   }
 
@@ -307,6 +360,7 @@ class _AmountFieldState extends State<AmountField> {
                 RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9.,\u066B\u066C\s]'),
               ),
               LengthLimitingTextInputFormatter(20),
+              if (_commaIsPoint(context)) const DecimalCommaFormatter(),
             ],
             decoration: InputDecoration(
               hintText: '0',
@@ -315,7 +369,10 @@ class _AmountFieldState extends State<AmountField> {
               hintStyle: theme.textTheme.headlineSmall?.copyWith(
                 color: palette.textTertiary,
               ),
-              errorText: widget.errorText ?? _error,
+              errorText: _tooPrecise
+                  ? AppLocalizations.of(context)
+                      .validationAmountDecimals(widget.currency.decimals)
+                  : widget.errorText ?? _error,
               // The symbol sits inline before the digits rather than in the
               // icon slot, so the amount reads as one phrase: "₹ 12,000".
               prefix: Padding(
@@ -367,6 +424,21 @@ class _AmountFieldState extends State<AmountField> {
     );
   }
 
+  /// Whether the keyboard's comma key is its decimal point.
+  ///
+  /// An iPhone's keypad has a single separator key, the region's decimal
+  /// point, so a comma typed there is never a thousands mark. Elsewhere the
+  /// phone's region says.
+  bool _commaIsPoint(BuildContext context) {
+    final bool iPhone = Theme.of(context).platform == TargetPlatform.iOS &&
+        MediaQuery.sizeOf(context).shortestSide < 600;
+    return iPhone ||
+        View.of(context).platformDispatcher.locales.take(1).any(
+              (Locale locale) =>
+                  writesDecimalComma(locale.languageCode, locale.countryCode),
+            );
+  }
+
   /// The bar that sits above iOS's decimal keypad.
   ///
   /// iOS draws a number pad with no return key, so a field whose only input is
@@ -379,11 +451,17 @@ class _AmountFieldState extends State<AmountField> {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: MediaQuery.viewInsetsOf(context).bottom,
+      // The bar is itself counted in the keyboard's height, so what is under it
+      // makes room for it too.
+      bottom: math.max(
+        0,
+        MediaQuery.viewInsetsOf(context).bottom -
+            (_insets == null ? 0 : _doneBarHeight),
+      ),
       child: Material(
         color: palette.surface,
         child: Container(
-          height: 44,
+          height: _doneBarHeight,
           padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.border)),
@@ -392,7 +470,7 @@ class _AmountFieldState extends State<AmountField> {
           child: TextButton(
             onPressed: () {
               _focus.unfocus();
-              if (_doneBar.isShowing) _doneBar.hide();
+              _hideDoneBar();
             },
             child: Text(AppLocalizations.of(context).actionDone),
           ),
@@ -498,12 +576,17 @@ class OptionField<T> extends StatelessWidget {
     this.title,
     this.icon = AppIcons.tune,
     this.errorText,
+    this.picker,
     super.key,
   });
 
   final String label;
   final T value;
   final List<T> options;
+
+  /// Opens a list of its own instead of the plain one, for options that need
+  /// more than a label.
+  final Future<T?> Function(BuildContext context)? picker;
   final String Function(T option) labelOf;
   final IconData Function(T option)? iconOf;
 
@@ -538,28 +621,35 @@ class OptionField<T> extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final T? picked = await showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext sheetContext) => OptionSheet<T>(
-        title: title ?? label,
-        value: value,
-        options: options,
-        labelOf: labelOf,
-        iconOf: iconOf,
-        subtitleOf: subtitleOf,
-      ),
-    );
+    final T? picked = picker != null
+        ? await picker!(context)
+        : await showModalBottomSheet<T>(
+            context: context,
+            isScrollControlled: true,
+            builder: (BuildContext sheetContext) => OptionSheet<T>(
+              title: title ?? label,
+              value: value,
+              options: options,
+              labelOf: labelOf,
+              iconOf: iconOf,
+              subtitleOf: subtitleOf,
+            ),
+          );
     if (picked != null && picked != value && context.mounted) onChanged(picked);
   }
 }
 
-/// Opens the currency list, the place's own currency first. Returns the pick,
-/// or null when the sheet is dismissed or the same currency is chosen.
+/// Opens the currency list. Returns the pick, or null when the sheet is
+/// dismissed or the same currency is chosen.
+///
+/// [suggested] is the currency of the place the phone is in, and [inUse] the
+/// ones the ledger already holds: both are offered before the rest.
 Future<AppCurrency?> pickCurrency(
   BuildContext context, {
   required AppCurrency value,
   AppCurrency? suggested,
+  List<AppCurrency> inUse = const <AppCurrency>[],
+  String? title,
 }) async {
   final AppLocalizations localizations = AppLocalizations.of(context);
   // The keyboard is put away first: the sheet's route gives focus back to the
@@ -568,15 +658,11 @@ Future<AppCurrency?> pickCurrency(
   final AppCurrency? picked = await showModalBottomSheet<AppCurrency>(
     context: context,
     isScrollControlled: true,
-    builder: (BuildContext sheetContext) => OptionSheet<AppCurrency>(
-      title: localizations.fieldCurrency,
+    builder: (BuildContext sheetContext) => CurrencyPickerSheet(
+      title: title ?? localizations.fieldCurrency,
       value: value,
-      options: currenciesWithFirst(suggested),
-      labelOf: (AppCurrency currency) => currency.codeAndSymbol,
-      subtitleOf: (AppCurrency currency) => currency == suggested
-          ? localizations.currencySuggestedForRegion
-          : null,
-      iconOf: (AppCurrency _) => AppIcons.payments,
+      suggested: suggested,
+      inUse: inUse,
     ),
   );
   if (context.mounted) await dropFocusAfterSheet(context);
@@ -605,11 +691,13 @@ class CurrencyField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.suggested,
+    this.inUse = const <AppCurrency>[],
     super.key,
   });
 
   final AppCurrency value;
   final AppCurrency? suggested;
+  final List<AppCurrency> inUse;
   final ValueChanged<AppCurrency> onChanged;
 
   @override
@@ -618,14 +706,15 @@ class CurrencyField extends StatelessWidget {
     return OptionField<AppCurrency>(
       label: localizations.fieldCurrency,
       value: value,
-      options: currenciesWithFirst(suggested),
+      options: AppCurrency.values,
       labelOf: (AppCurrency currency) => currency.codeAndSymbol,
-      subtitleOf: (AppCurrency currency) => currency == suggested
-          ? localizations.currencySuggestedForRegion
-          : null,
-      iconOf: (AppCurrency _) => AppIcons.payments,
-      title: localizations.fieldCurrency,
       icon: AppIcons.payments,
+      picker: (BuildContext context) => pickCurrency(
+        context,
+        value: value,
+        suggested: suggested,
+        inUse: inUse,
+      ),
       onChanged: onChanged,
     );
   }

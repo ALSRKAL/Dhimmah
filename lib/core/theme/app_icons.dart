@@ -701,6 +701,13 @@ abstract final class AppIcons {
     fontPackage: 'phosphor_flutter',
   );
 
+  /// Phosphor shareNetwork
+  static const IconData share = IconData(
+    0xe408,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+
   /// Phosphor shield
   static const IconData shield = IconData(
     0xe40a,
@@ -711,6 +718,13 @@ abstract final class AppIcons {
   /// Phosphor skipForward
   static const IconData skipNext = IconData(
     0xe5a6,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+
+  /// Phosphor star
+  static const IconData star = IconData(
+    0xe46a,
     fontFamily: 'PhosphorRegular',
     fontPackage: 'phosphor_flutter',
   );

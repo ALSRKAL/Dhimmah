@@ -68,7 +68,11 @@ class HeroAmount extends StatelessWidget {
     return Semantics(
       label: formatting.money.format(money),
       excludeSemantics: true,
-      child: Row(
+      // Smaller when it has to be, never cut: with the system's largest text a
+      // balance read «10,0…», and a figure missing its end is a wrong figure.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
         // Forced left-to-right whatever the interface language: an amount is one
         // unit, and the rest of the app renders it the same way through the
         // shared formatter. Letting the ambient direction place the symbol would
@@ -92,42 +96,38 @@ class HeroAmount extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 5),
-          Flexible(
-            child: animate
-                ? TweenAnimationBuilder<double>(
-                    tween: Tween<double>(
-                      begin: money.asDouble,
-                      end: money.asDouble,
-                    ),
-                    duration: const Duration(milliseconds: 420),
-                    curve: Curves.easeOutCubic,
-                    builder: (
-                      BuildContext context,
-                      double value,
-                      Widget? child,
-                    ) {
-                      final Money frame = Money(
-                        (value * money.currency.minorFactor).round(),
-                        money.currency,
-                      );
-                      return Text(
-                        formatting.money.amount(frame),
-                        textDirection: TextDirection.ltr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: digitStyle,
-                      );
-                    },
-                  )
-                : Text(
-                    formatting.money.amount(money),
-                    textDirection: TextDirection.ltr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: digitStyle,
-                  ),
-          ),
+          if (animate)
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: money.asDouble,
+                end: money.asDouble,
+              ),
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double value, Widget? child) {
+                final Money frame = Money(
+                  (value * money.currency.minorFactor).round(),
+                  money.currency,
+                );
+                return Text(
+                  formatting.money.amount(frame),
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: digitStyle,
+                );
+              },
+            )
+          else
+            Text(
+              formatting.money.amount(money),
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+              softWrap: false,
+              style: digitStyle,
+            ),
         ],
+      ),
       ),
     );
   }

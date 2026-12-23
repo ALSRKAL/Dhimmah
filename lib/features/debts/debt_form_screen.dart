@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/money/currency.dart';
+import '../../core/money/rescale.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_palette.dart';
@@ -299,6 +300,7 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
                     context,
                     value: _currency ?? AppCurrency.inr,
                     suggested: ref.read(regionCurrencyProvider),
+                    inUse: ref.read(currenciesInUseProvider),
                   );
                   if (picked != null && mounted) {
                     setState(() {
@@ -557,7 +559,8 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
   int _validate(AppLocalizations localizations) {
     final int? amount = _amountMinor;
     final bool directionMissing = _direction == null;
-    final bool amountMissing = amount == null || !AmountRules.isValid(amount);
+    final bool amountMissing = amount == null ||
+        !AmountRules.isValid(amount, _currency ?? AppCurrency.inr);
     final bool peopleMissing = !ParticipantRules.isValid(
       ParticipantRules.normalise(_personIds),
     );
@@ -585,7 +588,11 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
   Future<void> _revealFirstMissing() async {
     final GlobalKey target = _direction == null
         ? _directionKey
-        : (_amountMinor == null || !AmountRules.isValid(_amountMinor!)
+        : (_amountMinor == null || 
+                  !AmountRules.isValid(
+                    _amountMinor!,
+                    _currency ?? AppCurrency.inr,
+                  )
               ? _amountKey
               : _peopleKey);
     final BuildContext? field = target.currentContext;
@@ -695,6 +702,10 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
         _peopleError = localizations.debtFormSharedBlocked;
       });
       AppFeedback.error(context, localizations.debtFormSharedBlocked);
+    } on CurrencyChangeNotPossibleException {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      AppFeedback.error(context, localizations.validationCurrencyChangeBlocked);
     } on Object {
       if (!mounted) return;
       setState(() => _busy = false);

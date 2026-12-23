@@ -1,4 +1,5 @@
 import 'package:dhimmah/core/formatting/app_formatting.dart';
+import 'package:dhimmah/core/links.dart';
 import 'package:dhimmah/core/money/currency.dart';
 import 'package:dhimmah/core/share/share_service.dart';
 import 'package:dhimmah/core/utils/dates.dart';
@@ -185,6 +186,21 @@ void main() {
       withoutNote,
       isNot(contains('\n\n\n')),
       reason: 'a blank note leaves no empty paragraph behind',
+    );
+  });
+
+  test('the invitation says what the app is and where to get it', () {
+    final String text = service.appInvitation();
+    expect(text, startsWith(l10n.appName));
+    // On a line of its own, so a chat app makes the whole address a link.
+    expect(text.split('\n').last, AppLinks.playListingFromShare.toString());
+    expect(
+      AppLinks.playListingFromShare.queryParameters,
+      <String, String>{
+        'id': 'com.dhimmah.dhimmah',
+        'utm_source': 'share',
+        'utm_campaign': 'app',
+      },
     );
   });
 }

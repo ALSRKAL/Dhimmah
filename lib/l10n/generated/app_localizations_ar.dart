@@ -683,6 +683,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personPaymentQuickQuarter => '25%';
 
   @override
+  String personPaymentOnlyReduces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سينقص $count دينًا ولن يُسدَّد أيٌّ منها بالكامل',
+      few: 'ستنقص $count ديون ولن يُسدَّد أيٌّ منها بالكامل',
+      two: 'سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل',
+      one: 'سينقص الدين ولن يُسدَّد بالكامل',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String personPaymentRecordedToast(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1954,6 +1967,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRateApp => 'قيّم التطبيق';
 
   @override
+  String get settingsRateAppBody => 'تُفتح صفحته في Google Play';
+
+  @override
   String get settingsReminderLead => 'التذكير قبل الاستحقاق';
 
   @override
@@ -1973,6 +1989,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get shareApp => 'شارك التطبيق';
+
+  @override
+  String get shareAppBody => 'أرسله لمن يحتاج دفترًا لديونه';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'ذِمّة: دفتر للديون والحسابات يعمل بدون إنترنت، ويرسل كشف الحساب PDF بالعربي.\n$link';
+  }
 
   @override
   String get shareFooter => 'أُرسلت من تطبيق ذِمّة';
@@ -2172,7 +2199,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateRestartAndInstall => 'إعادة التشغيل والتحديث';
 
   @override
+  String validationAmountDecimals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هذه العملة تقبل $count خانات عشرية على الأكثر.',
+      two: 'هذه العملة تقبل خانتين عشريتين على الأكثر.',
+      zero: 'هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get validationAmountTooLarge => 'المبلغ كبير جدًا.';
+
+  @override
+  String get validationCurrencyChangeBlocked =>
+      'لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.';
 
   @override
   String get validationDayOfMonth => 'اختر يومًا بين 1 و 31.';
@@ -2732,6 +2775,41 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backupRestoreContents(int obligations, int incomes, int reminders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      obligations,
+      locale: localeName,
+      other: '$obligations التزام',
+      many: '$obligations التزامًا',
+      few: '$obligations التزامات',
+      two: 'التزامان',
+      one: 'التزام واحد',
+      zero: '$obligations التزامات',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      incomes,
+      locale: localeName,
+      other: '$incomes مصدر دخل',
+      many: '$incomes مصدر دخل',
+      few: '$incomes مصادر دخل',
+      two: 'مصدرا دخل',
+      one: 'مصدر دخل واحد',
+      zero: '$incomes مصادر دخل',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      reminders,
+      locale: localeName,
+      other: '$reminders تذكير',
+      many: '$reminders تذكيرًا',
+      few: '$reminders تذكيرات',
+      two: 'تذكيران',
+      one: 'تذكير واحد',
+      zero: '$reminders تذكيرات',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
   String backupRestoreMore(int obligations, int reminders, int links) {
     String _temp0 = intl.Intl.pluralLogic(
       obligations,
@@ -2923,6 +3001,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currencyNameYer => 'ريال يمني';
+
+  @override
+  String get currencyNameKwd => 'دينار كويتي';
+
+  @override
+  String get currencyNameQar => 'ريال قطري';
+
+  @override
+  String get currencyNameBhd => 'دينار بحريني';
+
+  @override
+  String get currencyNameOmr => 'ريال عُماني';
+
+  @override
+  String get currencyNameJod => 'دينار أردني';
+
+  @override
+  String get currencyNameIqd => 'دينار عراقي';
+
+  @override
+  String get currencyNameSyp => 'ليرة سورية جديدة';
+
+  @override
+  String get currencyNameLbp => 'ليرة لبنانية';
+
+  @override
+  String get currencyNameIls => 'شيكل';
+
+  @override
+  String get currencyNameEgp => 'جنيه مصري';
+
+  @override
+  String get currencyNameSdg => 'جنيه سوداني';
+
+  @override
+  String get currencyNameLyd => 'دينار ليبي';
+
+  @override
+  String get currencyNameTnd => 'دينار تونسي';
+
+  @override
+  String get currencyNameDzd => 'دينار جزائري';
+
+  @override
+  String get currencyNameMad => 'درهم مغربي';
+
+  @override
+  String get currencyNameMru => 'أوقية موريتانية';
+
+  @override
+  String get currencyNameSos => 'شلن صومالي';
+
+  @override
+  String get currencyNameDjf => 'فرنك جيبوتي';
+
+  @override
+  String get currencyNameKmf => 'فرنك قمري';
+
+  @override
+  String get currencyNameTry => 'ليرة تركية';
+
+  @override
+  String get currencyNamePkr => 'روبية باكستانية';
+
+  @override
+  String get currencyNameCad => 'دولار كندي';
+
+  @override
+  String get currencyNameAud => 'دولار أسترالي';
+
+  @override
+  String get currencyNameChf => 'فرنك سويسري';
+
+  @override
+  String get currencyNameCny => 'يوان صيني';
+
+  @override
+  String get currencyNameMyr => 'رينغيت ماليزي';
+
+  @override
+  String get currencyNameJpy => 'ين ياباني';
+
+  @override
+  String get currencySearchHint => 'ابحث بالاسم أو الدولة أو الرمز';
+
+  @override
+  String get currencySearchEmpty => 'لا توجد عملة بهذا الاسم.';
+
+  @override
+  String get currencySectionNear => 'الأقرب إليك';
+
+  @override
+  String get currencySectionArab => 'عملات عربية';
+
+  @override
+  String get currencySectionOther => 'عملات أخرى';
+
+  @override
+  String get onboardingAllCurrencies => 'كل العملات';
 
   @override
   String get currencySuggestedForRegion => 'مقترحة حسب منطقتك';
@@ -3130,6 +3307,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportClearanceTitle => 'مخالصة';
 
   @override
+  String get reportAppLink => 'حمّل تطبيق ذِمّة من Google Play';
+
+  @override
   String get reportFooterNotice =>
       'أُعدّ هذا المستند من سجلات مُصدِره في تطبيق ذِمّة، ولا يُعدّ إقرارًا من الطرف الآخر.';
 
@@ -3305,6 +3485,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get reportDebtMovement => 'حركة ديون الشهر';
 
   @override
   String get reportMonthMovement => 'حركة الشهر';

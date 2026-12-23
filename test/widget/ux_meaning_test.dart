@@ -70,11 +70,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('المزيد').last);
     await settle(tester);
-    await tester.tap(find.text('حركة الشهر'));
+    await tester.tap(find.text('حركة ديون الشهر'));
     await settle(tester);
 
     expect(find.text('إجمالي ما تم سداده'), findsNothing);
-    expect(find.text('حركة الشهر'), findsOneWidget);
+    expect(find.text('حركة ديون الشهر'), findsOneWidget);
     expect(find.text('ما تم استلامه'), findsOneWidget);
     expect(find.text('ما تم دفعه'), findsOneWidget);
   });

@@ -4,6 +4,7 @@ import '../../domain/entities/ledger_views.dart';
 import '../../domain/entities/payment.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../formatting/app_formatting.dart';
+import '../links.dart';
 import '../money/money.dart';
 import '../pdf/statement_models.dart';
 import 'share_origin.dart';
@@ -130,6 +131,13 @@ class ShareService {
     }
     return buffer.toString().trimRight();
   }
+
+  /// The invitation sent by "share the app": what it is, and where to get it.
+  ///
+  /// Nothing from the ledger goes into it.
+  String appInvitation() => localizations.shareAppMessage(
+    AppLinks.playListingFromShare.toString(),
+  );
 
   /// Opens the system share sheet.
   Future<ShareResult> shareText(String text, {String? subject}) {

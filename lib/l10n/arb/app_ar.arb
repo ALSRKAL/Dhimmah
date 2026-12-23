@@ -316,6 +316,14 @@
   "personPaymentPayAll": "سداد الكل",
   "personPaymentQuickHalf": "50%",
   "personPaymentQuickQuarter": "25%",
+  "personPaymentOnlyReduces": "{count, plural, =1{سينقص الدين ولن يُسدَّد بالكامل} =2{سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل} few{ستنقص {count} ديون ولن يُسدَّد أيٌّ منها بالكامل} other{سينقص {count} دينًا ولن يُسدَّد أيٌّ منها بالكامل}}",
+  "@personPaymentOnlyReduces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "personPaymentRecordedToast": "{count, plural, =1{تم تسجيل دفعة} =2{تم تسجيل دفعتين} few{تم تسجيل {count} دفعات} other{تم تسجيل {count} دفعة}}",
   "@personPaymentRecordedToast": {
     "placeholders": {
@@ -985,6 +993,7 @@
   "settingsPrivacyPolicyBody": "تُفتح في المتصفح",
   "linkOpenFailed": "تعذّر فتح الرابط. تأكد من وجود متصفح على الجهاز.",
   "settingsRateApp": "قيّم التطبيق",
+  "settingsRateAppBody": "تُفتح صفحته في Google Play",
   "settingsReminderLead": "التذكير قبل الاستحقاق",
   "settingsRemindersEnabled": "التذكيرات",
   "settingsRemindersEnabledBody": "إشعارات محلية تعمل بدون إنترنت",
@@ -992,6 +1001,16 @@
   "settingsSendFeedback": "أرسل ملاحظاتك",
   "settingsTheme": "الوضع",
   "settingsTitle": "الإعدادات",
+  "shareApp": "شارك التطبيق",
+  "shareAppBody": "أرسله لمن يحتاج دفترًا لديونه",
+  "shareAppMessage": "ذِمّة: دفتر للديون والحسابات يعمل بدون إنترنت، ويرسل كشف الحساب PDF بالعربي.\n{link}",
+  "@shareAppMessage": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
   "shareFooter": "أُرسلت من تطبيق ذِمّة",
   "shareLineDirectionIOwe": "عليّ",
   "shareLineDirectionOwedToMe": "لي",
@@ -1116,7 +1135,16 @@
   "updateReadyBody": "أُكمل التنزيل. سيتولّى Google Play التثبيت ويعيد تشغيل ذِمّة.",
   "updateReadyTitle": "التحديث جاهز للتثبيت",
   "updateRestartAndInstall": "إعادة التشغيل والتحديث",
+  "validationAmountDecimals": "{count, plural, =0{هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.} two{هذه العملة تقبل خانتين عشريتين على الأكثر.} other{هذه العملة تقبل {count} خانات عشرية على الأكثر.}}",
+  "@validationAmountDecimals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "validationAmountTooLarge": "المبلغ كبير جدًا.",
+  "validationCurrencyChangeBlocked": "لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.",
   "validationDayOfMonth": "اختر يومًا بين 1 و 31.",
   "validationDueBeforeIssue": "تاريخ الاستحقاق قبل تاريخ الدين.",
   "validationEndBeforeStart": "تاريخ الانتهاء قبل تاريخ البداية.",
@@ -1369,6 +1397,20 @@
       }
     }
   },
+  "backupRestoreContents": "{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {incomes, plural, zero{{incomes} مصادر دخل} one{مصدر دخل واحد} two{مصدرا دخل} few{{incomes} مصادر دخل} many{{incomes} مصدر دخل} other{{incomes} مصدر دخل}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}}",
+  "@backupRestoreContents": {
+    "placeholders": {
+      "obligations": {
+        "type": "int"
+      },
+      "incomes": {
+        "type": "int"
+      },
+      "reminders": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreMore": "{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}} · {links, plural, zero{{links} ارتباطات} one{ارتباط واحد} two{ارتباطان} few{{links} ارتباطات} many{{links} ارتباطًا} other{{links} ارتباط}}",
   "@backupRestoreMore": {
     "placeholders": {
@@ -1459,6 +1501,39 @@
   "currencyNameSar": "ريال سعودي",
   "currencyNameUsd": "دولار أمريكي",
   "currencyNameYer": "ريال يمني",
+  "currencyNameKwd": "دينار كويتي",
+  "currencyNameQar": "ريال قطري",
+  "currencyNameBhd": "دينار بحريني",
+  "currencyNameOmr": "ريال عُماني",
+  "currencyNameJod": "دينار أردني",
+  "currencyNameIqd": "دينار عراقي",
+  "currencyNameSyp": "ليرة سورية جديدة",
+  "currencyNameLbp": "ليرة لبنانية",
+  "currencyNameIls": "شيكل",
+  "currencyNameEgp": "جنيه مصري",
+  "currencyNameSdg": "جنيه سوداني",
+  "currencyNameLyd": "دينار ليبي",
+  "currencyNameTnd": "دينار تونسي",
+  "currencyNameDzd": "دينار جزائري",
+  "currencyNameMad": "درهم مغربي",
+  "currencyNameMru": "أوقية موريتانية",
+  "currencyNameSos": "شلن صومالي",
+  "currencyNameDjf": "فرنك جيبوتي",
+  "currencyNameKmf": "فرنك قمري",
+  "currencyNameTry": "ليرة تركية",
+  "currencyNamePkr": "روبية باكستانية",
+  "currencyNameCad": "دولار كندي",
+  "currencyNameAud": "دولار أسترالي",
+  "currencyNameChf": "فرنك سويسري",
+  "currencyNameCny": "يوان صيني",
+  "currencyNameMyr": "رينغيت ماليزي",
+  "currencyNameJpy": "ين ياباني",
+  "currencySearchHint": "ابحث بالاسم أو الدولة أو الرمز",
+  "currencySearchEmpty": "لا توجد عملة بهذا الاسم.",
+  "currencySectionNear": "الأقرب إليك",
+  "currencySectionArab": "عملات عربية",
+  "currencySectionOther": "عملات أخرى",
+  "onboardingAllCurrencies": "كل العملات",
   "currencySuggestedForRegion": "مقترحة حسب منطقتك",
   "@currencySuggestedForRegion": {
     "description": "Marks the currency of the place the phone is in, worked out from its time zone and region settings, in every currency picker."
@@ -1621,6 +1696,7 @@
   "reportPeriodUntil": "حتى",
   "reportOpeningBalance": "رصيد سابق",
   "reportClearanceTitle": "مخالصة",
+  "reportAppLink": "حمّل تطبيق ذِمّة من Google Play",
   "reportFooterNotice": "أُعدّ هذا المستند من سجلات مُصدِره في تطبيق ذِمّة، ولا يُعدّ إقرارًا من الطرف الآخر.",
   "reportClearanceSentence": "لا متبقٍّ بين الطرفين حتى {date}، بحسب السجلات المسجّلة في ذِمّة.",
   "@reportClearanceSentence": {
@@ -1732,6 +1808,7 @@
       }
     }
   },
+  "reportDebtMovement": "حركة ديون الشهر",
   "reportMonthMovement": "حركة الشهر",
   "reportNetReceived": "استلمتَ أكثر مما دفعت بـ {amount}",
   "@reportNetReceived": {

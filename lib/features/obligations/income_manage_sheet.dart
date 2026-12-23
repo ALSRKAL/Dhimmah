@@ -464,6 +464,7 @@ class _IncomeFormState extends ConsumerState<_IncomeForm> {
             CurrencyField(
               value: currency,
               suggested: ref.watch(regionCurrencyProvider),
+              inUse: ref.watch(currenciesInUseProvider),
               onChanged: (AppCurrency value) => setState(() => _currency = value),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -532,7 +533,8 @@ class _IncomeFormState extends ConsumerState<_IncomeForm> {
     if (_busy) return;
     final int? amount = _amountMinor;
     setState(() {
-      _amountError = amount == null || !isAmountWithinRange(amount)
+      _amountError = amount == null || 
+              !isAmountWithinRange(amount, _currency ?? AppCurrency.inr)
           ? localizations.validationInvalidAmount
           : null;
     });

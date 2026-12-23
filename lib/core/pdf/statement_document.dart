@@ -8,12 +8,25 @@ import '../../l10n/enum_labels.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../brand/brand_mark.dart';
 import '../formatting/app_formatting.dart';
+import '../links.dart';
 import '../money/money.dart';
 import '../utils/dates.dart';
 import 'pdf_text.dart';
 import 'statement_models.dart';
 
 part 'receipt_document.dart';
+
+/// One word of a line, and whether it is part of a name set into a sentence.
+typedef _SetWord = ({String text, bool inName});
+
+const String _nameStart = '\u2068';
+const String _nameEnd = '\u2069';
+
+/// [name], to be put inside a sentence of the document's own.
+///
+/// The two marks are never drawn; they say where the name starts and ends, so
+/// that its letters do not decide which way the sentence around it runs.
+String nameInside(String name) => '$_nameStart$name$_nameEnd';
 
 /// The Dhimmah document palette.
 ///
@@ -40,6 +53,10 @@ abstract final class DocumentColors {
   static const PdfColor rowTint = PdfColor.fromInt(0xFFF7F5F2);
 
   static const PdfColor settled = PdfColor.fromInt(0xFF0B7A54);
+
+  /// Money taken. Its counterpart, money paid back, is [settled]: the two
+  /// figures a reader looks for, told apart before their column is read.
+  static const PdfColor debt = PdfColor.fromInt(0xFFB3261E);
   static const PdfColor overdue = PdfColor.fromInt(0xFFB3261E);
   static const PdfColor dueSoon = PdfColor.fromInt(0xFF9E5C00);
   static const PdfColor neutral = PdfColor.fromInt(0xFF6B655C);
@@ -68,7 +85,7 @@ abstract class _Sheet {
   final ByteData regularFont;
   final ByteData semiBoldFont;
 
-  /// The brand mark, as the artwork rather than a redrawing of it.
+  /// The brand mark, as the shipped asset rather than a redrawing of it.
   final BrandMark mark;
 
   /// Whether the document reads right to left: its language, not its content.
@@ -235,6 +252,20 @@ abstract class _Sheet {
     return em * (style.fontSize ?? 12);
   }
 
+  /// How wide [text] is when it is set on one line.
+  double _lineWidth(String text, pw.TextStyle style) {
+    final List<String> words = <String>[
+      for (final String word in separateWordSigns(text).split(' '))
+        if (word.isNotEmpty) drawnWord(pdfText(word)),
+    ];
+    if (words.isEmpty) return 0;
+    return words.fold<double>(
+          0,
+          (double sum, String word) => sum + _advance(word, style),
+        ) +
+        _advance(' ', style) * (words.length - 1);
+  }
+
   /// An amount for a printed page: plain text, no bidi controls.
   String _money(Money money) => formatting.documentAmount(money);
 
@@ -289,7 +320,7 @@ abstract class _Sheet {
     );
   }
 
-  /// Draws [logical], deciding direction and alignment from the string itself.
+  /// Draws [text], deciding direction and alignment from the string itself.
   ///
   /// Neither is the document's language, and getting that wrong is what makes an
   /// Arabic statement look almost right:
@@ -308,11 +339,12 @@ abstract class _Sheet {
   /// in it is broken into lines against it here ([_setArabic]); the rest is
   /// left to the renderer, which breaks it.
   pw.Widget _text(
-    String logical, {
+    String text, {
     required pw.TextStyle style,
     bool atEnd = false,
     double? maxWidth,
   }) {
+    final String logical = separateWordSigns(text);
     final bool alignRight = atEnd ? !_isRtl : _isRtl;
     final pw.Widget? set = _setArabic(
       logical,
@@ -321,20 +353,16 @@ abstract class _Sheet {
       maxWidth: maxWidth,
     );
     if (set != null) return set;
-    final bool rtl = containsArabic(logical);
-    final String shaped = pdfText(logical);
     return pw.Text(
-      rtl ? rightToLeftParagraphs(shaped) : shaped,
-      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-      textAlign: alignRight
-          ? (rtl ? pw.TextAlign.start : pw.TextAlign.end)
-          : (rtl ? pw.TextAlign.end : pw.TextAlign.start),
+      pdfText(logical),
+      textDirection: pw.TextDirection.ltr,
+      textAlign: alignRight ? pw.TextAlign.end : pw.TextAlign.start,
       style: style,
     );
   }
 
   /// Sets text that contains Arabic line by line and word by word, or returns
-  /// null when a word is too wide to fit a line on its own.
+  /// null when it has none.
   ///
   /// The renderer places the words of a right-to-left line by their ink width
   /// rather than their advance, so each gap moves by the difference between two
@@ -347,10 +375,10 @@ abstract class _Sheet {
   /// The lines are broken here as well, at the spaces, against [maxWidth]. A
   /// paragraph handed to the renderer is ordered by its own bidirectional
   /// pass, which re-shapes what it is given — «للاستعادة» lost its lam-alef —
-  /// and throws outright on some lines, so no Arabic goes to it that does not
-  /// have to. A paragraph keeps one direction over all its lines, from its
-  /// first letter. A word too wide for a line of its own is the exception:
-  /// only the renderer can break inside a word, so that text is left to it.
+  /// and throws outright on some lines, so no Arabic is ever given to it to
+  /// order. A paragraph keeps one direction over all its lines, from its first
+  /// letter. A word too wide for a line of its own is broken inside
+  /// ([brokenWord]).
   pw.Widget? _setArabic(
     String logical, {
     required pw.TextStyle style,
@@ -361,17 +389,21 @@ abstract class _Sheet {
     final double gap = _advance(' ', style);
     final List<pw.Widget> lines = <pw.Widget>[];
     for (final String paragraph in logical.split('\n')) {
-      final List<String> words = <String>[
-        for (final String word in paragraph.split(' '))
-          if (word.isNotEmpty) pdfText(word),
-      ];
+      final List<_SetWord> words = _wordsOf(paragraph);
       if (words.isEmpty) {
         // A blank line between two paragraphs keeps its height.
         lines.add(pw.Text(' ', style: style));
         continue;
       }
-      final bool rightToLeft = readsRightToLeft(words, fallback: _isRtl);
-      pw.Widget lineOf(List<String> line) => _line(
+      // A sentence of the document's own with a name set into it ([nameInside])
+      // runs the way the document does, whatever letters the name is in.
+      final bool rightToLeft = words.any((_SetWord word) => word.inName)
+          ? _isRtl
+          : readsRightToLeft(
+              <String>[for (final _SetWord word in words) word.text],
+              fallback: _isRtl,
+            );
+      pw.Widget lineOf(List<_SetWord> line) => _line(
         line,
         style: style,
         gap: gap,
@@ -379,15 +411,23 @@ abstract class _Sheet {
         rightToLeft: rightToLeft,
       );
 
-      List<String> line = <String>[];
+      List<_SetWord> line = <_SetWord>[];
       double width = 0;
-      for (final String word in words) {
-        final double advance = _advance(word, style);
+      bool fits(String word) =>
+          maxWidth == null || _advance(drawnWord(word), style) <= maxWidth;
+      for (final _SetWord word in <_SetWord>[
+        for (final _SetWord word in words)
+          if (fits(word.text))
+            word
+          else
+            for (final String piece in brokenWord(word.text, fits))
+              (text: piece, inName: word.inName),
+      ]) {
+        final double advance = _advance(drawnWord(word.text), style);
         if (maxWidth != null) {
-          if (advance > maxWidth) return null;
           if (line.isNotEmpty && width + gap + advance > maxWidth) {
             lines.add(lineOf(line));
-            line = <String>[];
+            line = <_SetWord>[];
             width = 0;
           }
         }
@@ -412,19 +452,71 @@ abstract class _Sheet {
     );
   }
 
+  /// The words of [paragraph], shaped, each knowing whether it belongs to a
+  /// name marked by [nameInside].
+  List<_SetWord> _wordsOf(String paragraph) {
+    final List<_SetWord> words = <_SetWord>[];
+    bool inName = false;
+    for (final String word in paragraph.split(' ')) {
+      if (word.contains(_nameStart)) inName = true;
+      final String text = pdfText(word);
+      if (text.isNotEmpty) words.add((text: text, inName: inName));
+      if (word.contains(_nameEnd)) inName = false;
+    }
+    return words;
+  }
+
+  /// The words of one line in drawing order.
+  ///
+  /// A name goes in as one piece that takes the line's direction, and its own
+  /// words are ordered among themselves: this is what a bidirectional isolate
+  /// does. Without it the first word decided for the sentence, so an English
+  /// statement for «أحمد» said "owes أحمد", that he is the one owed.
+  List<String> _drawingOrder(
+    List<_SetWord> words, {
+    required bool rightToLeft,
+  }) {
+    final Map<String, List<String>> names = <String, List<String>>{};
+    final List<String> outer = <String>[];
+    for (int i = 0; i < words.length; i++) {
+      if (!words[i].inName) {
+        outer.add(words[i].text);
+        continue;
+      }
+      if (i == 0 || !words[i - 1].inName) {
+        // A letter of the line's direction, and a private-use one that no
+        // text the page draws can hold.
+        final String piece = '${rightToLeft ? 'ا' : 'x'}\uE000${names.length}';
+        names[piece] = <String>[];
+        outer.add(piece);
+      }
+      names[outer.last]!.add(words[i].text);
+    }
+    return <String>[
+      for (final String word in visualWordOrder(
+        outer,
+        fallbackRightToLeft: rightToLeft,
+        rightToLeft: rightToLeft,
+      ))
+        if (names[word] case final List<String> name)
+          ...visualWordOrder(name, fallbackRightToLeft: rightToLeft)
+        else
+          word,
+    ];
+  }
+
   /// One line of [words], in reading order, drawn a space apart.
   pw.Widget _line(
-    List<String> words, {
+    List<_SetWord> words, {
     required pw.TextStyle style,
     required double gap,
     required bool alignRight,
     required bool rightToLeft,
   }) {
-    final List<String> drawn = visualWordOrder(
-      words,
-      fallbackRightToLeft: rightToLeft,
-      rightToLeft: rightToLeft,
-    );
+    final List<String> drawn = <String>[
+      for (final String word in _drawingOrder(words, rightToLeft: rightToLeft))
+        rightToLeft ? markAfterNumber(word) : word,
+    ];
     return pw.Row(
       mainAxisSize: pw.MainAxisSize.min,
       mainAxisAlignment: alignRight
@@ -441,27 +533,15 @@ abstract class _Sheet {
 
   /// One word of a line set by [_setArabic].
   ///
-  /// Even alone, a right-to-left word is placed by its ink, and moves inside
-  /// its own box by its end letters' margins: «شخصية:» sat a point off, and
-  /// the gap after the colon looked doubled. A word [reversedArabicWord] can
-  /// order is handed over already in drawing order, left to right, and is
-  /// placed by its advance like any other; the rest keep their direction.
-  pw.Widget _word(String word, pw.TextStyle style) {
-    final String? reversed = reversedArabicWord(word);
-    if (reversed != null) {
-      return pw.Text(
-        reversed,
-        textDirection: pw.TextDirection.ltr,
-        style: style,
-      );
-    }
-    final bool rtl = containsArabic(word);
-    return pw.Text(
-      rtl ? rightToLeftParagraphs(word) : word,
-      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-      style: style,
-    );
-  }
+  /// The renderer places a right-to-left word by its ink, even alone, and moves
+  /// it inside its own box by its end letters' margins: «شخصية:» sat a point
+  /// off, and the gap after the colon looked doubled. Handed over already in
+  /// drawing order, left to right, it is placed by its advance like any other.
+  pw.Widget _word(String word, pw.TextStyle style) => pw.Text(
+    drawnWord(word),
+    textDirection: pw.TextDirection.ltr,
+    style: style,
+  );
 
   /// The top of a first page: the mark and what the document is on the
   /// reading side, its number and date on the other, and the two rules.
@@ -635,6 +715,10 @@ abstract class _Sheet {
   /// was made from the issuer's own records and is not the other party's
   /// acknowledgement. It is deliberately only on the last page — a disclaimer
   /// repeated under every page is noise, and a document is read to its end.
+  ///
+  /// Under it, once and for the same reason, is where the app can be found. The
+  /// document reaches someone who may not have it, and its name alone does not
+  /// lead there.
   pw.Widget _footerOf(pw.Context context, String number) {
     final bool isLastPage = context.pageNumber == context.pagesCount;
     return pw.Container(
@@ -690,8 +774,27 @@ abstract class _Sheet {
               ),
               maxWidth: _contentWidth,
             ),
+            pw.SizedBox(height: 3),
+            _appLink(),
           ],
         ],
+      ),
+    );
+  }
+
+  /// The app's page on Google Play, as a link.
+  ///
+  /// Aligned rather than stretched, so the area that answers a tap is the words
+  /// and not the whole width of the page beside them.
+  pw.Widget _appLink() {
+    return pw.Align(
+      alignment: _isRtl ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
+      child: pw.UrlLink(
+        destination: AppLinks.playListingFromDocument.toString(),
+        child: _text(
+          localizations.reportAppLink,
+          style: const pw.TextStyle(fontSize: 8.5, color: DocumentColors.brand),
+        ),
       ),
     );
   }
@@ -707,6 +810,10 @@ abstract class _Sheet {
   /// its columns out by index and takes no direction — and a `Directionality`
   /// wrapper is not an option, since it would hide the table from the
   /// multi-page splitter.
+  ///
+  /// [figures] names the columns that hold amounts, each with the colour its
+  /// amounts are set in, or null for the row's own. An amount is never broken
+  /// over two lines: it is set smaller when its column is too narrow.
   pw.Widget _table({
     required List<String> headers,
     required List<List<String>> rows,
@@ -714,6 +821,7 @@ abstract class _Sheet {
     required int numericFrom,
     List<String>? openingRow,
     List<String>? totalRow,
+    Map<int, PdfColor?> figures = const <int, PdfColor?>{},
   }) {
     final List<int> order = _isRtl
         ? List<int>.generate(headers.length, (int i) => headers.length - 1 - i)
@@ -769,10 +877,16 @@ abstract class _Sheet {
           _cell(
             column < values.length ? values[column] : '',
             atEnd: atEndFor(column),
-            bold: isTotal,
-            color: isTotal
-                ? DocumentColors.brand
-                : (isOpening ? DocumentColors.secondary : DocumentColors.ink),
+            // A coloured figure is set bold: at this size a thin stroke hardly
+            // shows its colour.
+            bold: isTotal || figures[column] != null,
+            oneLine: figures.containsKey(column),
+            color: figures[column] ??
+                (isTotal
+                    ? DocumentColors.brand
+                    : (isOpening
+                          ? DocumentColors.secondary
+                          : DocumentColors.ink)),
             size: 9.5,
             maxWidth: widthOf(column),
             padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 5),
@@ -812,9 +926,24 @@ abstract class _Sheet {
     required double size,
     required pw.EdgeInsets padding,
     bool bold = false,
+    bool oneLine = false,
     PdfColor? color,
     double? maxWidth,
   }) {
+    pw.TextStyle style = pw.TextStyle(
+      fontSize: size,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+      color: color ?? DocumentColors.ink,
+    );
+    final double? room =
+        maxWidth == null ? null : maxWidth - padding.horizontal;
+    if (oneLine && room != null) {
+      final double width = _lineWidth(value, style);
+      // A hair under the room, so rounding does not break the line after all.
+      if (width > room) {
+        style = style.copyWith(fontSize: size * room / width * 0.99);
+      }
+    }
     return pw.Padding(
       padding: padding,
       child: pw.Align(
@@ -822,12 +951,8 @@ abstract class _Sheet {
         child: _text(
           value,
           atEnd: atEnd,
-          style: pw.TextStyle(
-            fontSize: size,
-            fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-            color: color ?? DocumentColors.ink,
-          ),
-          maxWidth: maxWidth == null ? null : maxWidth - padding.horizontal,
+          style: style,
+          maxWidth: room,
         ),
       ),
     );
@@ -976,7 +1101,7 @@ class StatementDocument extends _Sheet {
             // side the headline has already said whose balance it is.
             if (data.isMixed && data.entries.isNotEmpty) ...<pw.Widget>[
               _text(
-                localizations.reportSideLegend(_name),
+                localizations.reportSideLegend(nameInside(_name)),
                 style: const pw.TextStyle(
                   fontSize: 8.5,
                   color: DocumentColors.secondary,
@@ -1197,11 +1322,11 @@ class StatementDocument extends _Sheet {
       return (
         data.isMixed
             ? (owedByPerson
-                  ? localizations.reportNetOwedByName(_name)
-                  : localizations.reportNetOwedToName(_name))
+                  ? localizations.reportNetOwedByName(nameInside(_name))
+                  : localizations.reportNetOwedToName(nameInside(_name)))
             : (owedByPerson
-                  ? localizations.reportOwedByName(_name)
-                  : localizations.reportOwedToName(_name)),
+                  ? localizations.reportOwedByName(nameInside(_name))
+                  : localizations.reportOwedToName(nameInside(_name))),
         Money(closing.abs(), data.currency),
       );
     }
@@ -1211,8 +1336,8 @@ class StatementDocument extends _Sheet {
       if (net == 0) return (localizations.reportNothingOutstanding, nothing);
       return (
         net > 0
-            ? localizations.reportNetOwedByName(_name)
-            : localizations.reportNetOwedToName(_name),
+            ? localizations.reportNetOwedByName(nameInside(_name))
+            : localizations.reportNetOwedToName(nameInside(_name)),
         Money(net.abs(), data.currency),
       );
     }
@@ -1228,8 +1353,8 @@ class StatementDocument extends _Sheet {
     return (
       // The user owes: the money is the person's. Otherwise the person owes it.
       side.isIOwe
-          ? localizations.reportOwedToName(_name)
-          : localizations.reportOwedByName(_name),
+          ? localizations.reportOwedToName(nameInside(_name))
+          : localizations.reportOwedByName(nameInside(_name)),
       data.remaining,
     );
   }
@@ -1309,18 +1434,24 @@ class StatementDocument extends _Sheet {
     if (data.isMixed) {
       return <pw.Widget>[
         _factCell(
-          label: localizations.reportSideByName(_name),
+          label: localizations.reportSideByName(nameInside(_name)),
           value: _money(data.owedToMe),
+          valueColor: DocumentColors.debt,
         ),
         pw.SizedBox(width: 10),
         _factCell(
-          label: localizations.reportSideToName(_name),
+          label: localizations.reportSideToName(nameInside(_name)),
           value: _money(data.iOwe),
+          valueColor: DocumentColors.settled,
         ),
       ];
     }
     return <pw.Widget>[
-      _factCell(label: localizations.detailTotal, value: _money(data.total)),
+      _factCell(
+        label: localizations.detailTotal,
+        value: _money(data.total),
+        valueColor: DocumentColors.debt,
+      ),
       pw.SizedBox(width: 10),
       _factCell(
         label: localizations.reportColumnPaid,
@@ -1590,6 +1721,11 @@ class StatementDocument extends _Sheet {
                 ? const <double>[0.24, 0.09, 0.15, 0.14, 0.15, 0.23]
                 : const <double>[0.27, 0.17, 0.16, 0.18, 0.22]),
       numericFrom: mixed ? 2 : 1,
+      figures: <int, PdfColor?>{
+        (mixed ? 2 : 1): DocumentColors.debt,
+        (mixed ? 3 : 2): DocumentColors.settled,
+        (mixed ? 4 : 3): null,
+      },
       // A total adds like to like. With debts on both sides the summary above
       // states each side and the difference, and one row adding them would not.
       totalRow: mixed
@@ -1676,6 +1812,11 @@ class StatementDocument extends _Sheet {
           ? const <double>[0.19, 0.26, 0.15, 0.15, 0.25]
           : const <double>[0.2, 0.32, 0.16, 0.16, 0.16],
       numericFrom: 2,
+      figures: const <int, PdfColor?>{
+        2: DocumentColors.debt,
+        3: DocumentColors.settled,
+        4: null,
+      },
       // Where the account stands after the last line, set apart so nobody has
       // to find the bottom row to learn it. It is the headline figure again,
       // reached the long way. Within a period it is the balance the period

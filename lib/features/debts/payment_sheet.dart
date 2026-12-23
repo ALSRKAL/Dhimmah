@@ -201,7 +201,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
 
   Future<void> _save() async {
     final AppLocalizations localizations = AppLocalizations.of(context);
-    if (!isAmountWithinRange(_amountMinor)) {
+    if (!isAmountWithinRange(_amountMinor, widget.view.currency)) {
       AppFeedback.error(context, localizations.validationInvalidAmount);
       return;
     }

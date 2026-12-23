@@ -673,6 +673,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personPaymentQuickQuarter => '25%';
 
   @override
+  String personPaymentOnlyReduces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count debts go down, but none is settled in full',
+      one: 'The debt goes down, but is not settled in full',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String personPaymentRecordedToast(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1936,6 +1947,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRateApp => 'Rate Dhimmah';
 
   @override
+  String get settingsRateAppBody => 'Opens its page on Google Play';
+
+  @override
   String get settingsReminderLead => 'Remind me before it is due';
 
   @override
@@ -1956,6 +1970,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get shareApp => 'Share Dhimmah';
+
+  @override
+  String get shareAppBody => 'Send it to someone who keeps track of debts';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Dhimmah: a debt and account book that works offline and sends statements as PDF.\n$link';
+  }
 
   @override
   String get shareFooter => 'Shared from Dhimmah';
@@ -2156,7 +2181,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRestartAndInstall => 'Restart and update';
 
   @override
+  String validationAmountDecimals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This currency takes $count decimals at most.',
+      zero: 'This currency has no decimals. Enter a whole amount.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get validationAmountTooLarge => 'That amount is too large.';
+
+  @override
+  String get validationCurrencyChangeBlocked =>
+      'The currency can\'t be changed: some recorded amounts can\'t be written as they are in the new one.';
 
   @override
   String get validationDayOfMonth => 'Choose a day between 1 and 31.';
@@ -2691,6 +2731,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupRestoreContents(int obligations, int incomes, int reminders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      obligations,
+      locale: localeName,
+      other: '$obligations commitments',
+      one: '1 commitment',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      incomes,
+      locale: localeName,
+      other: '$incomes incomes',
+      one: '1 income',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      reminders,
+      locale: localeName,
+      other: '$reminders reminders',
+      one: '1 reminder',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
   String backupRestoreMore(int obligations, int reminders, int links) {
     String _temp0 = intl.Intl.pluralLogic(
       obligations,
@@ -2860,6 +2923,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyNameYer => 'Yemeni rial';
+
+  @override
+  String get currencyNameKwd => 'Kuwaiti dinar';
+
+  @override
+  String get currencyNameQar => 'Qatari riyal';
+
+  @override
+  String get currencyNameBhd => 'Bahraini dinar';
+
+  @override
+  String get currencyNameOmr => 'Omani rial';
+
+  @override
+  String get currencyNameJod => 'Jordanian dinar';
+
+  @override
+  String get currencyNameIqd => 'Iraqi dinar';
+
+  @override
+  String get currencyNameSyp => 'New Syrian pound';
+
+  @override
+  String get currencyNameLbp => 'Lebanese pound';
+
+  @override
+  String get currencyNameIls => 'Shekel';
+
+  @override
+  String get currencyNameEgp => 'Egyptian pound';
+
+  @override
+  String get currencyNameSdg => 'Sudanese pound';
+
+  @override
+  String get currencyNameLyd => 'Libyan dinar';
+
+  @override
+  String get currencyNameTnd => 'Tunisian dinar';
+
+  @override
+  String get currencyNameDzd => 'Algerian dinar';
+
+  @override
+  String get currencyNameMad => 'Moroccan dirham';
+
+  @override
+  String get currencyNameMru => 'Mauritanian ouguiya';
+
+  @override
+  String get currencyNameSos => 'Somali shilling';
+
+  @override
+  String get currencyNameDjf => 'Djiboutian franc';
+
+  @override
+  String get currencyNameKmf => 'Comorian franc';
+
+  @override
+  String get currencyNameTry => 'Turkish lira';
+
+  @override
+  String get currencyNamePkr => 'Pakistani rupee';
+
+  @override
+  String get currencyNameCad => 'Canadian dollar';
+
+  @override
+  String get currencyNameAud => 'Australian dollar';
+
+  @override
+  String get currencyNameChf => 'Swiss franc';
+
+  @override
+  String get currencyNameCny => 'Chinese yuan';
+
+  @override
+  String get currencyNameMyr => 'Malaysian ringgit';
+
+  @override
+  String get currencyNameJpy => 'Japanese yen';
+
+  @override
+  String get currencySearchHint => 'Search by name, country or code';
+
+  @override
+  String get currencySearchEmpty => 'No currency by that name.';
+
+  @override
+  String get currencySectionNear => 'Closest to you';
+
+  @override
+  String get currencySectionArab => 'Arab currencies';
+
+  @override
+  String get currencySectionOther => 'Other currencies';
+
+  @override
+  String get onboardingAllCurrencies => 'All currencies';
 
   @override
   String get currencySuggestedForRegion => 'Suggested for your region';
@@ -3065,6 +3227,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportClearanceTitle => 'Clearance';
 
   @override
+  String get reportAppLink => 'Get Dhimmah on Google Play';
+
+  @override
   String get reportFooterNotice =>
       'Prepared from the issuer\'s own records in Dhimmah; it is not an acknowledgement by the other party.';
 
@@ -3229,6 +3394,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get reportDebtMovement => 'Debt payments this month';
 
   @override
   String get reportMonthMovement => 'This month\'s movement';

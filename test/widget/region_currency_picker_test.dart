@@ -123,7 +123,7 @@ void main() {
     testWidgets('a place Dhimmah has no currency for suggests nothing', (
       WidgetTester tester,
     ) async {
-      await firstRun(tester, notifications: await phoneIn('Africa/Cairo'));
+      await firstRun(tester, notifications: await phoneIn('Asia/Tehran'));
       await toCurrencyStep(tester);
       expect(find.text(mark), findsNothing);
       expect(top(tester, 'روبية هندية'), lessThan(top(tester, 'ريال يمني')));
@@ -256,15 +256,15 @@ void main() {
       await tester.tap(find.text('INR · ₹'));
       await tester.pumpAndSettle();
 
-      expect(find.text(mark), findsOneWidget);
-      expect(top(tester, 'YER · ﷼'), lessThan(top(tester, 'INR · ₹')));
+      expect(find.text('YER · ﷼ · $mark'), findsOneWidget);
+      expect(top(tester, 'ريال يمني'), lessThan(top(tester, 'روبية هندية')));
 
-      await tester.tap(find.text('YER · ﷼'));
+      await tester.tap(find.text('ريال يمني'));
       await tester.pumpAndSettle();
       expect(picked, AppCurrency.yer);
     });
 
-    testWidgets('with no suggestion, the list is as it always was', (
+    testWidgets('with no suggestion, what is chosen leads and nothing is marked', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -288,8 +288,8 @@ void main() {
       );
       await tester.tap(find.text(r'USD · $'));
       await tester.pumpAndSettle();
-      expect(find.text(mark), findsNothing);
-      expect(top(tester, 'INR · ₹'), lessThan(top(tester, 'YER · ﷼')));
+      expect(find.textContaining(mark), findsNothing);
+      expect(top(tester, 'دولار أمريكي'), lessThan(top(tester, 'ريال سعودي')));
     });
   });
 }

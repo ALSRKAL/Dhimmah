@@ -138,7 +138,7 @@ native-assets build hooks, so there is no extra database setup on any platform.
 ```bash
 flutter test                       # 888 tests
 flutter analyze                    # clean
-python3 tool/generate_icons.py     # rebuild every icon from the master artwork
+python3 ../Dhimmah-icons-pipeline/generate_tally_icons.py .   # rewrite every icon
 flutter build apk --release
 
 # Inspect the statement as a document (writes build/qa/*.pdf)
@@ -216,27 +216,22 @@ rationed: green always means money coming to you, red always means money going
 out, amber means something is nearly due — and every status *also* carries an
 icon, so nothing depends on colour perception.
 
-The mark is a green wallet holding a receipt and a coin: what is kept, and what
-is owed. It is **artwork, not a drawing** — `assets/icon/icon.png` is the master,
-and every other icon is derived from it: the launcher bitmaps, both adaptive
-layers, the one-colour silhouettes, the iOS set, the logo the app draws and the
-copy a statement embeds.
+The mark is five tally strokes: four ivory bars and a brass strike woven through
+them, the old hand count of what is owed. It is **geometry, not a
+picture** — one script draws it and writes every icon: the launcher bitmaps, both
+adaptive layers, the one-colour silhouettes, the iOS set, the logo the app draws
+and the copy a statement embeds.
 
 ```bash
-# Once, when the artwork changes. Crops the reference to its own edge.
-python3 tool/generate_icons.py --import ~/Downloads/reference.png
-
-# Afterwards.
-python3 tool/generate_icons.py
+python3 ../Dhimmah-icons-pipeline/generate_tally_icons.py .
 ```
 
-**That script is not in this repository yet.** It is kept outside it because the
+**That script is not in this repository.** It is kept outside it because the
 pre-commit security scan reports any Python file that writes a file as a
 high-severity path traversal — including one whose path is a string literal,
 which was confirmed with a controlled probe — so no shape of the script passes
-the gate. It is parked next to the project as `dhimmah-icons-pipeline/`; move it
-back to `tool/` before regenerating anything. The icons themselves are committed,
-so the app builds and ships without it.
+the gate. The icons themselves are committed, so the app builds and ships without
+it.
 
 ---
 
@@ -299,9 +294,25 @@ On a fresh install the suggestion is also already chosen, so onboarding's
 "Next" and "Skip" both store it. A default the user has stored is never changed
 by it: afterwards it is only offered, and it follows the phone to another
 country on the next return to the app. A place whose currency Dhimmah does not
-record in — Cairo, Kuwait, Muscat — gets no suggestion, not a neighbour's: the
-app has seven currencies, all with two decimals, and Kuwait's, Bahrain's,
-Oman's and Jordan's dinars have three.
+record in — Tehran, Lagos — gets no suggestion, not a neighbour's. Neither do
+Gaza and Hebron, where the shekel, the dinar and the dollar are all in daily
+use and the zone cannot say which.
+
+### Currencies
+
+34 currencies: those of the 22 Arab countries, and the common ones beside them.
+Each has the number of decimals ISO 4217 gives it — three for the Kuwaiti,
+Bahraini, Omani, Jordanian, Iraqi, Tunisian and Libyan currencies, none for the
+yen and the Djibouti and Comorian francs, two for the rest — and
+`currency_catalog_test.dart` checks every one against a copy of the official
+list. A typed amount with more decimals than its currency has is refused, never
+rounded; whole amounts are shown without decimals. Changing the currency of a
+record keeps its figure, or is refused whole when the new currency cannot hold
+it exactly.
+
+The picker is searched by name, country, code or symbol, in Arabic or English
+whatever the language of the app (`core/money/currency_search.dart`), and it
+works with no connection like everything else.
 
 ---
 
@@ -868,6 +879,41 @@ Found on the phone, in the statement, and in first use:
     one fixed order and a fresh install defaulted to the first. The currency of
     the place the phone is in now comes first, marked, and is already chosen on
     a fresh install — with no location permission.
+
+65. **No receipt and no statement in riyals.** The PDF renderer takes «﷼» apart
+    into letters and threw on it. A statement names its currency's sign, so
+    none could be made for debts in Yemeni or Saudi riyals; a receipt failed
+    the same way when that riyal was the default currency. The sign is now
+    drawn as the single character it is.
+66. **A crossed box before «محمد/علي».** Arabic words with a digit, a slash or a
+    bracket in them were handed to the renderer behind a direction mark the font
+    does not have, and it drew a box in its place. They are put in order before
+    they reach it.
+67. **«12,5» saved as 125.** In Algeria, Morocco, Tunisia and Libya, as in most
+    of Europe, the decimal point is a comma, and it is the only separator key an
+    iPhone's keypad has there. It was read as a thousands mark, with nothing
+    said. A comma that cannot be one is now the point, and one typed where the
+    keyboard's comma is the point is written as a point on screen.
+68. **The undo offer never left.** Flutter now keeps a message that has an action
+    until it is swiped away, so «تم تسجيل دفعة · تراجع» stayed over the button at
+    the bottom of every screen after it. It goes after its six seconds again.
+69. **"owes أحمد".** In an English statement an Arabic name turned its sentence
+    round, and what was left said the opposite of what was meant. A name inside
+    a sentence no longer decides which way the sentence runs.
+70. **An amount cut at large text sizes.** The main balance read «10,0…», a
+    budget figure broke in its middle, and the chart's «12.5 ألف» lost its
+    second word. Figures get smaller instead; none is cut.
+71. **On an iPhone:** the «تم» bar over the keypad covered the Save button, the
+    keyboard's height could dip below zero as it closed, which broke the page's
+    layout, and the PIN sheet's last line was below its edge.
+72. **Amounts in the middle of recent activity.** Each amount was given half its
+    row and stood at the start of it, so none lined up, and the description
+    beside it was cut with room to spare. It ends at the row's edge.
+73. **Debts and payments in one colour.** Every figure of a statement was in the
+    same ink. A debt is red and a payment green now, in the summary, the tables
+    and the receipt; what is left stays in ink. An amount too wide for its
+    column is set smaller instead of leaving its currency sign on a line of its
+    own, and the comma after a year in Arabic comes after it.
 
 ### On a device
 

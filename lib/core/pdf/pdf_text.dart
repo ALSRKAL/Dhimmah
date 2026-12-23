@@ -1,3 +1,5 @@
+import 'package:bidi/bidi.dart' as bidi;
+
 import 'arabic_shaper.dart';
 
 export 'arabic_shaper.dart' show containsArabic, isCombiningMark, shapeArabic;
@@ -94,6 +96,67 @@ String _stripBidiControls(String input) {
   );
 }
 
+final RegExp _lineBreaks = RegExp('\r\n|[\r\u0085\u2028\u2029]');
+
+/// The riyal sign, «﷼».
+const int _riyalSign = 0xFDFC;
+
+/// Whole words and phrases that Unicode also has as one character, spelled out.
+const Map<int, String> _spelledOut = <int, String>{
+  0xFDF2: 'الله',
+  0xFDF3: 'أكبر',
+  0xFDF4: 'محمد',
+  0xFDF5: 'صلعم',
+  0xFDF6: 'رسول',
+  0xFDF7: 'عليه',
+  0xFDF8: 'وسلم',
+  0xFDF9: 'صلى',
+  0xFDFA: 'صلى الله عليه وسلم',
+  0xFDFB: 'جل جلاله',
+  0xFDFD: 'بسم الله الرحمن الرحيم',
+};
+
+/// Makes the characters that stand for a whole word safe to set.
+///
+/// The renderer's bidirectional pass takes such a character apart into its
+/// letters and then loses count of them: given «﷼» as a word of its own it
+/// threw, so in 1.4.0 **no receipt could be made at all** for an amount in
+/// Saudi or Yemeni riyals.
+///
+/// The phrases are spelled out, which is also what they read as. The riyal sign
+/// is a sign and stays one, set apart from what touches it, so it is a word
+/// that is a single character — and those have no order to work out
+/// ([drawnWord]).
+///
+/// A line break in one of its other spellings becomes the one the page knows.
+String separateWordSigns(String text) {
+  final String logical = text.replaceAll(_lineBreaks, '\n');
+  if (!logical.runes.any(
+    (int code) => code == _riyalSign || _spelledOut.containsKey(code),
+  )) {
+    return logical;
+  }
+  final StringBuffer out = StringBuffer();
+  final List<int> codes = logical.runes.toList(growable: false);
+  bool blank(int index) =>
+      index < 0 ||
+      index >= codes.length ||
+      codes[index] == 0x20 ||
+      codes[index] == 0x0A;
+  for (int i = 0; i < codes.length; i++) {
+    final int code = codes[i];
+    final String? phrase = _spelledOut[code];
+    if (phrase == null && code != _riyalSign) {
+      out.writeCharCode(code);
+      continue;
+    }
+    if (!blank(i - 1)) out.write(' ');
+    out.write(phrase ?? String.fromCharCode(code));
+    if (!blank(i + 1)) out.write(' ');
+  }
+  return out.toString();
+}
+
 /// Prepares one string, or one word, for the page.
 ///
 /// Shaping is done here, in **logical order**: the letters are replaced by the
@@ -184,6 +247,9 @@ String? reversedArabicWord(String shaped) {
 /// what it draws.
 const int _rightToLeftMark = 0x200F;
 
+/// The left-to-right mark, taken out the same way.
+const int _leftToRightMark = 0x200E;
+
 /// An Arabic-script letter, as written or as a presentation form: a character
 /// that is strong right-to-left.
 bool _isArabicLetter(int code) =>
@@ -209,18 +275,78 @@ bool _isArabicLetter(int code) =>
 /// right-to-left mark to start with, and none of them throws. The mark is
 /// strong right-to-left, like the letter it goes before, so the line's
 /// direction is unchanged; and the pass removes it, so nothing is drawn for it.
+///
+/// Letters are not the only ones: «½», «™», «…», «﷼» and a thousand others are
+/// one character that stands for several, and Arabic text opening with any of
+/// them threw as well. Only the first character matters, and any mark before
+/// it is enough — tried over every character of the basic plane. So a line
+/// with Arabic in it that opens with anything but plain ASCII is given one:
+/// the mark of the direction it already had, which is what its first letter
+/// says.
 String rightToLeftParagraphs(String shaped) {
-  bool opensWithArabic(String line) =>
-      line.isNotEmpty && _isArabicLetter(line.runes.first);
+  bool needsMark(String line) =>
+      line.isNotEmpty && line.runes.first > 0x7F && containsArabic(line);
 
   final List<String> lines = shaped.split('\n');
-  if (!lines.any(opensWithArabic)) return shaped;
+  if (!lines.any(needsMark)) return shaped;
   return <String>[
     for (final String line in lines)
-      opensWithArabic(line)
-          ? '${String.fromCharCode(_rightToLeftMark)}$line'
-          : line,
+      needsMark(line) ? '${_directionMarkOf(line)}$line' : line,
   ].join('\n');
+}
+
+/// The mark that says which way [line] runs: the way of its first letter.
+String _directionMarkOf(String line) {
+  int mark = _rightToLeftMark;
+  for (final int code in line.runes) {
+    if (_isArabicLetter(code)) break;
+    if (_latinLetter.hasMatch(String.fromCharCode(code))) {
+      mark = _leftToRightMark;
+      break;
+    }
+  }
+  return String.fromCharCode(mark);
+}
+
+/// One word, as [pdfText] returns it, in the order it is drawn from left to
+/// right, ready to be handed to the renderer as left-to-right text.
+///
+/// The mark [rightToLeftParagraphs] adds keeps the bidirectional pass from
+/// throwing, but it cannot be handed to the renderer: that looks every
+/// character up in the font before it orders anything, and the font has no
+/// such mark. In 1.4.0 it was taken out and **a crossed box drawn in its
+/// place**, so «محمد/علي» and «دفعة(1)» printed with a box before them, and a
+/// document with «لانا2» on it still could not be made. So the pass is run
+/// here, with the mark, and only what comes out of it is drawn.
+String drawnWord(String shaped) {
+  if (shaped.runes.length == 1 || !containsArabic(shaped)) return shaped;
+  return reversedArabicWord(shaped) ??
+      String.fromCharCodes(<int>[
+        for (final bidi.Paragraph paragraph in bidi.BidiString.fromLogical(
+          rightToLeftParagraphs(shaped),
+        ).paragraphs)
+          ...paragraph.bidiText,
+      ]);
+}
+
+/// [shaped] cut into pieces that each fit, in reading order.
+///
+/// Only for a word too wide for a line of its own. A mark stays with its
+/// letter, and every piece holds at least one letter, however narrow the line.
+List<String> brokenWord(String shaped, bool Function(String piece) fits) {
+  final List<String> pieces = <String>[];
+  String piece = '';
+  for (final int code in shaped.runes) {
+    final String longer = piece + String.fromCharCode(code);
+    if (piece.isEmpty || isCombiningMark(code) || fits(longer)) {
+      piece = longer;
+    } else {
+      pieces.add(piece);
+      piece = String.fromCharCode(code);
+    }
+  }
+  if (piece.isNotEmpty) pieces.add(piece);
+  return pieces;
 }
 
 /// Which way a word runs, for [visualWordOrder].
@@ -249,6 +375,26 @@ bool readsRightToLeft(List<String> words, {required bool fallback}) {
   return fallback;
 }
 
+final RegExp _numberThenMark = RegExp(r'^([0-9٠-٩][0-9٠-٩.,/:٫٬]*)([،؛؟.!:,]+)$');
+
+/// A number with the mark that closes it, as a right-to-left line draws them.
+///
+/// The number runs left to right and the mark does not belong to it: it comes
+/// after it in the line, which is on its left. «2026،» drawn as written put the
+/// comma before the year it follows.
+String markAfterNumber(String word) {
+  final RegExpMatch? match = _numberThenMark.firstMatch(word);
+  if (match == null) return word;
+  String number = match.group(1)!;
+  String marks = match.group(2)!;
+  // The pattern is greedy: a full stop it took for the number's own is a mark.
+  while (number.isNotEmpty && !RegExp(r'[0-9٠-٩]$').hasMatch(number)) {
+    marks = number.substring(number.length - 1) + marks;
+    number = number.substring(0, number.length - 1);
+  }
+  return '${marks.split('').reversed.join()}$number';
+}
+
 /// The words of one line, in the order they are drawn from left to right.
 ///
 /// [words] are in reading order and already shaped. The line runs the way its
@@ -263,7 +409,7 @@ bool readsRightToLeft(List<String> words, {required bool fallback}) {
 ///
 /// This is the algorithm at the level of whole words, which is all one line of
 /// a statement needs: each word is then drawn on its own, its letters ordered
-/// by [reversedArabicWord] or, when that cannot, by the renderer.
+/// by [drawnWord].
 ///
 /// A line broken out of a longer paragraph runs the way the paragraph does, so
 /// [rightToLeft] can be given, from [readsRightToLeft] over the whole of it.

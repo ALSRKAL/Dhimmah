@@ -74,6 +74,10 @@ class PersonAvatar extends StatelessWidget {
         decoration: BoxDecoration(color: background, shape: BoxShape.circle),
         child: Text(
           initials,
+          // The circle does not grow with the system's text size, so what is
+          // in it does not either: large text pushed the letters out of it.
+          textScaler: TextScaler.noScaling,
+          maxLines: 1,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: foreground,
                 fontSize: size * 0.36,

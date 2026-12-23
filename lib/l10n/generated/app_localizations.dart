@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'25%'**
   String get personPaymentQuickQuarter;
 
+  /// No description provided for @personPaymentOnlyReduces.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سينقص الدين ولن يُسدَّد بالكامل} =2{سينقص دينان ولن يُسدَّد أيٌّ منهما بالكامل} few{ستنقص {count} ديون ولن يُسدَّد أيٌّ منها بالكامل} other{سينقص {count} دينًا ولن يُسدَّد أيٌّ منها بالكامل}}'**
+  String personPaymentOnlyReduces(int count);
+
   /// No description provided for @personPaymentRecordedToast.
   ///
   /// In ar, this message translates to:
@@ -3439,6 +3445,12 @@ abstract class AppLocalizations {
   /// **'قيّم التطبيق'**
   String get settingsRateApp;
 
+  /// No description provided for @settingsRateAppBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح صفحته في Google Play'**
+  String get settingsRateAppBody;
+
   /// No description provided for @settingsReminderLead.
   ///
   /// In ar, this message translates to:
@@ -3480,6 +3492,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإعدادات'**
   String get settingsTitle;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التطبيق'**
+  String get shareApp;
+
+  /// No description provided for @shareAppBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسله لمن يحتاج دفترًا لديونه'**
+  String get shareAppBody;
+
+  /// No description provided for @shareAppMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذِمّة: دفتر للديون والحسابات يعمل بدون إنترنت، ويرسل كشف الحساب PDF بالعربي.\n{link}'**
+  String shareAppMessage(String link);
 
   /// No description provided for @shareFooter.
   ///
@@ -3835,11 +3865,23 @@ abstract class AppLocalizations {
   /// **'إعادة التشغيل والتحديث'**
   String get updateRestartAndInstall;
 
+  /// No description provided for @validationAmountDecimals.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{هذه العملة بلا كسور. اكتب مبلغًا صحيحًا.} two{هذه العملة تقبل خانتين عشريتين على الأكثر.} other{هذه العملة تقبل {count} خانات عشرية على الأكثر.}}'**
+  String validationAmountDecimals(int count);
+
   /// No description provided for @validationAmountTooLarge.
   ///
   /// In ar, this message translates to:
   /// **'المبلغ كبير جدًا.'**
   String get validationAmountTooLarge;
+
+  /// No description provided for @validationCurrencyChangeBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير العملة: بعض المبالغ المسجّلة لا تُكتب كما هي بالعملة الجديدة.'**
+  String get validationCurrencyChangeBlocked;
 
   /// No description provided for @validationDayOfMonth.
   ///
@@ -4669,6 +4711,12 @@ abstract class AppLocalizations {
   /// **'{people, plural, zero{{people} أشخاص} one{شخص واحد} two{شخصان} few{{people} أشخاص} many{{people} شخصًا} other{{people} شخص}} · {debts, plural, zero{{debts} ديون} one{دين واحد} two{دينان} few{{debts} ديون} many{{debts} دينًا} other{{debts} دين}} · {payments, plural, zero{{payments} دفعات} one{دفعة واحدة} two{دفعتان} few{{payments} دفعات} many{{payments} دفعة} other{{payments} دفعة}}'**
   String backupRestoreCounts(int people, int debts, int payments);
 
+  /// No description provided for @backupRestoreContents.
+  ///
+  /// In ar, this message translates to:
+  /// **'{obligations, plural, zero{{obligations} التزامات} one{التزام واحد} two{التزامان} few{{obligations} التزامات} many{{obligations} التزامًا} other{{obligations} التزام}} · {incomes, plural, zero{{incomes} مصادر دخل} one{مصدر دخل واحد} two{مصدرا دخل} few{{incomes} مصادر دخل} many{{incomes} مصدر دخل} other{{incomes} مصدر دخل}} · {reminders, plural, zero{{reminders} تذكيرات} one{تذكير واحد} two{تذكيران} few{{reminders} تذكيرات} many{{reminders} تذكيرًا} other{{reminders} تذكير}}'**
+  String backupRestoreContents(int obligations, int incomes, int reminders);
+
   /// No description provided for @backupRestoreMore.
   ///
   /// In ar, this message translates to:
@@ -4866,6 +4914,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ريال يمني'**
   String get currencyNameYer;
+
+  /// No description provided for @currencyNameKwd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار كويتي'**
+  String get currencyNameKwd;
+
+  /// No description provided for @currencyNameQar.
+  ///
+  /// In ar, this message translates to:
+  /// **'ريال قطري'**
+  String get currencyNameQar;
+
+  /// No description provided for @currencyNameBhd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار بحريني'**
+  String get currencyNameBhd;
+
+  /// No description provided for @currencyNameOmr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ريال عُماني'**
+  String get currencyNameOmr;
+
+  /// No description provided for @currencyNameJod.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار أردني'**
+  String get currencyNameJod;
+
+  /// No description provided for @currencyNameIqd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار عراقي'**
+  String get currencyNameIqd;
+
+  /// No description provided for @currencyNameSyp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة سورية جديدة'**
+  String get currencyNameSyp;
+
+  /// No description provided for @currencyNameLbp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة لبنانية'**
+  String get currencyNameLbp;
+
+  /// No description provided for @currencyNameIls.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيكل'**
+  String get currencyNameIls;
+
+  /// No description provided for @currencyNameEgp.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه مصري'**
+  String get currencyNameEgp;
+
+  /// No description provided for @currencyNameSdg.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه سوداني'**
+  String get currencyNameSdg;
+
+  /// No description provided for @currencyNameLyd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار ليبي'**
+  String get currencyNameLyd;
+
+  /// No description provided for @currencyNameTnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار تونسي'**
+  String get currencyNameTnd;
+
+  /// No description provided for @currencyNameDzd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دينار جزائري'**
+  String get currencyNameDzd;
+
+  /// No description provided for @currencyNameMad.
+  ///
+  /// In ar, this message translates to:
+  /// **'درهم مغربي'**
+  String get currencyNameMad;
+
+  /// No description provided for @currencyNameMru.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقية موريتانية'**
+  String get currencyNameMru;
+
+  /// No description provided for @currencyNameSos.
+  ///
+  /// In ar, this message translates to:
+  /// **'شلن صومالي'**
+  String get currencyNameSos;
+
+  /// No description provided for @currencyNameDjf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك جيبوتي'**
+  String get currencyNameDjf;
+
+  /// No description provided for @currencyNameKmf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك قمري'**
+  String get currencyNameKmf;
+
+  /// No description provided for @currencyNameTry.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليرة تركية'**
+  String get currencyNameTry;
+
+  /// No description provided for @currencyNamePkr.
+  ///
+  /// In ar, this message translates to:
+  /// **'روبية باكستانية'**
+  String get currencyNamePkr;
+
+  /// No description provided for @currencyNameCad.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار كندي'**
+  String get currencyNameCad;
+
+  /// No description provided for @currencyNameAud.
+  ///
+  /// In ar, this message translates to:
+  /// **'دولار أسترالي'**
+  String get currencyNameAud;
+
+  /// No description provided for @currencyNameChf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرنك سويسري'**
+  String get currencyNameChf;
+
+  /// No description provided for @currencyNameCny.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوان صيني'**
+  String get currencyNameCny;
+
+  /// No description provided for @currencyNameMyr.
+  ///
+  /// In ar, this message translates to:
+  /// **'رينغيت ماليزي'**
+  String get currencyNameMyr;
+
+  /// No description provided for @currencyNameJpy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ين ياباني'**
+  String get currencyNameJpy;
+
+  /// No description provided for @currencySearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الدولة أو الرمز'**
+  String get currencySearchHint;
+
+  /// No description provided for @currencySearchEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عملة بهذا الاسم.'**
+  String get currencySearchEmpty;
+
+  /// No description provided for @currencySectionNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقرب إليك'**
+  String get currencySectionNear;
+
+  /// No description provided for @currencySectionArab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملات عربية'**
+  String get currencySectionArab;
+
+  /// No description provided for @currencySectionOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملات أخرى'**
+  String get currencySectionOther;
+
+  /// No description provided for @onboardingAllCurrencies.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العملات'**
+  String get onboardingAllCurrencies;
 
   /// Marks the currency of the place the phone is in, worked out from its time zone and region settings, in every currency picker.
   ///
@@ -5179,6 +5425,12 @@ abstract class AppLocalizations {
   /// **'مخالصة'**
   String get reportClearanceTitle;
 
+  /// No description provided for @reportAppLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل تطبيق ذِمّة من Google Play'**
+  String get reportAppLink;
+
   /// No description provided for @reportFooterNotice.
   ///
   /// In ar, this message translates to:
@@ -5406,6 +5658,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{القادمة (دورة واحدة)} =2{القادمة (دورتان)} few{القادمة ({count} دورات)} other{القادمة ({count} دورة)}}'**
   String obligationUpcomingCount(int count);
+
+  /// No description provided for @reportDebtMovement.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة ديون الشهر'**
+  String get reportDebtMovement;
 
   /// No description provided for @reportMonthMovement.
   ///

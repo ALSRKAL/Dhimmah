@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import 'currency.dart';
+import 'rescale.dart';
 
 /// An exact monetary amount, stored as an integer count of minor units.
 ///
@@ -46,10 +47,23 @@ class Money implements Comparable<Money> {
   Money signed({required bool negate}) =>
       negate ? Money(-minorUnits, currency) : this;
 
-  /// Shifts the amount to [target] currency code without converting value.
-  /// This exists so an amount can be re-tagged when the user corrects the
-  /// currency of a record; it is never used to "convert".
-  Money retag(AppCurrency target) => Money(minorUnits, target);
+  /// The same value counted in [target]'s minor units.
+  ///
+  /// Used when the user corrects the currency of a record: it never converts
+  /// value between currencies, it only moves the decimal point to where
+  /// [target] keeps it. Throws [CurrencyChangeNotPossibleException] when the
+  /// amount has a fraction [target] cannot hold, rather than rounding.
+  Money rescaleTo(AppCurrency target) {
+    final int? rescaled = rescaleMinor(
+      minorUnits,
+      fromDecimals: currency.decimals,
+      toDecimals: target.decimals,
+    );
+    if (rescaled == null) {
+      throw CurrencyChangeNotPossibleException(currency, target);
+    }
+    return Money(rescaled, target);
+  }
 
   /// Ratio of this amount to [other], clamped to `0..1`. Returns 0 when
   /// [other] is zero, which keeps progress bars well behaved.

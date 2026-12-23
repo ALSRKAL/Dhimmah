@@ -16,7 +16,13 @@ import 'money_formatter.dart';
 /// Relative phrases come from the ARB files so their plural rules are correct in
 /// both languages, including Arabic's dual and plural forms.
 class DateFormatter {
-  DateFormatter({required this.language, required this.localizations});
+  DateFormatter({required this.language, required this.localizations}) {
+    // Which digits an Arabic date is written in is `intl`'s default, and it
+    // changed: with the version Flutter 3.47 brings, dates turned to «٢٣» next
+    // to amounts still in `12`. Said here, it holds on every version, for the
+    // date pickers too.
+    DateFormat.useNativeDigitsByDefaultFor(language.code, false);
+  }
 
   final AppLanguage language;
   final AppLocalizations localizations;
