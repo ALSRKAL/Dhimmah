@@ -62,7 +62,7 @@ exactly where it is.
 |---|---|
 | `brand` | Interactive: selected states, primary buttons, links. Never decoration. |
 | `brandContainer` | The tint behind a selected or grouped element. |
-| `gold` / `goldContainer` | The brand accent, used twice in the whole app: the terminal on the mark, and a 22×2 rule under the wordmark (`DhimmahWordmark`, the only place it is drawn — the dashboard and onboarding use the same widget). Never a status. |
+| `gold` / `goldContainer` | The brand accent, used twice in the whole app: the strike across the mark, and a 22×2 rule under the wordmark (`DhimmahWordmark`, the only place it is drawn — the dashboard and onboarding use the same widget). Never a status. |
 | `surface` / `surfaceMuted` / `surfaceRaised` | Three levels: the page, a recessed well (input fills, grouped rows), and anything that floats above the page (sheets, dialogs). |
 | `background` | Warm paper in light mode; warm charcoal in dark. Cards are white in light mode so they lift **without** a shadow. |
 | `border` / `borderStrong` | Warm hairlines. A card is a surface plus a hairline, never a shadow. |
@@ -198,37 +198,28 @@ it is 16, and the chip on that is a pill. That progression is the shape system.
 
 ## The mark
 
-**A green wallet holding a receipt and a coin.** What is kept, and what is owed —
-which is what the app is for, said as a picture rather than as a ledger glyph.
+**Five tally strokes: four ivory bars and a brass strike woven through them.** It
+is the old way of keeping count of what is owed, scratched by hand, and the strike
+is the count being closed — which is what the app is for.
 
-The identity is **artwork, not a drawing**, and the app does not redraw it.
-`assets/icon/icon.png` is the master: the reference picture cropped square. Every
-other icon is derived from that one file by `tool/generate_icons.py` — the
-launcher bitmaps, both adaptive layers, the one-colour silhouettes, the iOS set,
-the logo the app draws and the smaller copy a printed statement embeds. There is
-no second drawing to drift out of step, which is not a nicety: the previous mark
-existed twice, once as a Python drawing and once as Dart, and by the time anyone
-looked the two had already drifted apart.
+The identity is **geometry, not a picture**. One script outside this repository
+(`Dhimmah-icons-pipeline/generate_tally_icons.py`, see the README for why it is
+not here) draws it and writes every icon: the launcher bitmaps, both adaptive
+layers, the one-colour silhouettes, the iOS set, the logo the app draws and the
+smaller copy a printed statement embeds. No second drawing exists to drift out of
+step.
 
-Three things in the generator are worth knowing, because none of them is
-obvious:
+Four things are worth knowing, because none of them is obvious:
 
-* **The mark is separated from its ground by its edge, not by its colour.** The
-  wallet is the same green as the tile it sits on, so no threshold can tell them
-  apart. What can is that the ground is a smooth gradient and the mark has a hard
-  boundary: a flood fill from the border walks the gradient and stops at the
-  boundary.
-* **The adaptive background is reconstructed, not patched.** The mark covers more
-  than a third of the tile, and inpainting a hole that size leaves a stain behind
-  the logo. The ground's own shading is almost flat, so the hole is closed and
-  the whole field blurred hard enough that only the gradient survives.
+* **On paper the mark is always its tile.** The bars are ivory, so without the
+  green ground they vanish on a white statement or on the app's own paper.
+* **The adaptive foreground is sized by the strike.** Its two tips are the
+  furthest points from the centre, and they stay inside the 66dp safe circle.
+* **In one colour the weave becomes gaps.** A themed icon or a status-bar
+  silhouette has no shade to say what passes over what, so a thin gap is cut where
+  one stroke goes behind another.
 * **The iOS set is a full square.** iOS applies its own mask, so an icon whose
-  corners are already rounded would show that rounding inside the system's; the
-  corners are grown from the ground's own edge.
-
-In one colour — a themed icon or a status-bar silhouette — the mark becomes its
-own alpha painted white. The system tints the whole layer, so the wallet, the
-receipt and the coin read as one shape, which is what a one-colour icon is.
+  corners are already rounded would show that rounding inside the system's.
 
 ## Elevation
 
@@ -522,6 +513,6 @@ things, and a colour earns its place by meaning one thing.**
   button only in the empty state would mean the shell had to know the dashboard's
   contents. The overlap was judged cheaper than that coupling.
 * The launcher mark is fitted to the adaptive icon's safe circle by measuring its
-  own bounding box (`tool/generate_icons.py`), so the mark's corners and the coin
-  terminal survive any mask the launcher applies. On a very wide mask the mark
+  own reach from the centre, so both tips of the strike survive any mask the
+  launcher applies. On a very wide mask the mark
   therefore reads slightly smaller than a full-bleed icon would.

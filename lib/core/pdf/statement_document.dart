@@ -85,7 +85,7 @@ abstract class _Sheet {
   final ByteData regularFont;
   final ByteData semiBoldFont;
 
-  /// The brand mark, as the artwork rather than a redrawing of it.
+  /// The brand mark, as the shipped asset rather than a redrawing of it.
   final BrandMark mark;
 
   /// Whether the document reads right to left: its language, not its content.

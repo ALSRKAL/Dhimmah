@@ -5,11 +5,10 @@ import 'package:pdf/widgets.dart' as pw;
 
 /// The Dhimmah mark as a printed statement carries it.
 ///
-/// The identity is a picture, not a drawing, and the statement shows the same
-/// picture the launcher and the app show. It is embedded as a bitmap rather than
-/// reconstructed as vectors, so the document cannot quietly become a different
-/// logo: `tool/generate_icons.py` derives this file from the master artwork
-/// along with every other icon.
+/// It is embedded as a bitmap rather than drawn again here as vectors, so the
+/// document cannot quietly become a different logo: the script that writes the
+/// launcher icons writes this file too. The mark comes on its green tile, because
+/// its ivory bars would vanish on white paper.
 ///
 /// The asset is 256px across a logo that prints at 26pt — about 700dpi, sharp at
 /// any zoom a reader will use, and small enough that a statement stays a

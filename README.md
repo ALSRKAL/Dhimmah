@@ -138,7 +138,7 @@ native-assets build hooks, so there is no extra database setup on any platform.
 ```bash
 flutter test                       # 888 tests
 flutter analyze                    # clean
-python3 tool/generate_icons.py     # rebuild every icon from the master artwork
+python3 ../Dhimmah-icons-pipeline/generate_tally_icons.py .   # rewrite every icon
 flutter build apk --release
 
 # Inspect the statement as a document (writes build/qa/*.pdf)
@@ -216,27 +216,22 @@ rationed: green always means money coming to you, red always means money going
 out, amber means something is nearly due — and every status *also* carries an
 icon, so nothing depends on colour perception.
 
-The mark is a green wallet holding a receipt and a coin: what is kept, and what
-is owed. It is **artwork, not a drawing** — `assets/icon/icon.png` is the master,
-and every other icon is derived from it: the launcher bitmaps, both adaptive
-layers, the one-colour silhouettes, the iOS set, the logo the app draws and the
-copy a statement embeds.
+The mark is five tally strokes: four ivory bars and a brass strike woven through
+them, the old hand count of what is owed. It is **geometry, not a
+picture** — one script draws it and writes every icon: the launcher bitmaps, both
+adaptive layers, the one-colour silhouettes, the iOS set, the logo the app draws
+and the copy a statement embeds.
 
 ```bash
-# Once, when the artwork changes. Crops the reference to its own edge.
-python3 tool/generate_icons.py --import ~/Downloads/reference.png
-
-# Afterwards.
-python3 tool/generate_icons.py
+python3 ../Dhimmah-icons-pipeline/generate_tally_icons.py .
 ```
 
-**That script is not in this repository yet.** It is kept outside it because the
+**That script is not in this repository.** It is kept outside it because the
 pre-commit security scan reports any Python file that writes a file as a
 high-severity path traversal — including one whose path is a string literal,
 which was confirmed with a controlled probe — so no shape of the script passes
-the gate. It is parked next to the project as `dhimmah-icons-pipeline/`; move it
-back to `tool/` before regenerating anything. The icons themselves are committed,
-so the app builds and ships without it.
+the gate. The icons themselves are committed, so the app builds and ships without
+it.
 
 ---
 

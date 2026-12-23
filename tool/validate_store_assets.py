@@ -311,7 +311,7 @@ def main() -> int:
             "file_size": os.path.getsize(play_icon_path),
             "source": "assets/icon/icon.png",
             "headline": "—",
-            "alt_text": "The Dhimmah app icon: a green wallet holding a receipt and a coin.",
+            "alt_text": "The Dhimmah app icon: four tally strokes and a fifth struck across them.",
             "upload_destination": "Google Play Console > Main store listing > App icon",
             "prompt_file": "—", "validation": "06_VALIDATION/dimension_report.csv",
         })
